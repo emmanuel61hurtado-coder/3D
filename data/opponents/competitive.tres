@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AIProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/ai_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Competitivo"
+reaction_mean_s = 0.22
+reaction_spread_s = 0.07
+launch_throttle = 0.8
+shift_rpm_ratio = 0.94
+shift_spread_ratio = 0.025
+mistake_chance = 0.1
+mistake_delay_s = 0.3
