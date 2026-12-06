@@ -26,6 +26,11 @@ func attach(sim: MotoSimulation) -> void:
 	_playback = get_stream_playback() as AudioStreamGeneratorPlayback
 
 
+func _exit_tree() -> void:
+	stop()
+	_playback = null
+
+
 func _process(_delta: float) -> void:
 	if _playback == null:
 		return

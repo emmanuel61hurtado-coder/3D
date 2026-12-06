@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/motorcycle/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.45, 0.8), 0.0, 0.0, 0, 0, Vector2(0.78, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.8), 0.0, 0.0, 0, 0]
+point_count = 4
+
+; Referencia: bicilíndrica 300 cc, ~40 CV, ~27 Nm. Objetivo cuarto de milla ≈ 14-15 s, ~150 km/h.
+[resource]
+script = ExtResource("1")
+display_name = "Sport 300"
+category = &"sport_300"
+mass_kg = 240.0
+wheelbase_m = 1.38
+cg_height_m = 0.62
+cg_to_rear_m = 0.62
+wheel_radius_m = 0.3
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 27.0
+idle_rpm = 1600.0
+max_rpm = 12000.0
+rev_limit_rpm = 11500.0
+limiter_hysteresis_rpm = 150.0
+rpm_rise_rate = 22000.0
+rpm_fall_rate = 11000.0
+start_temp_c = 80.0
+max_temp_c = 112.0
+heat_rate_c_per_s = 1.3
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.9
+gear_ratios = PackedFloat32Array(2.92, 2.06, 1.64, 1.38, 1.2, 1.07)
+final_drive = 8.0
+drivetrain_efficiency = 0.9
+shift_time_s = 0.2
+clutch_engage_rpm = 7000.0
+auto_shift_rpm = 11200.0
+tire_grip_coef = 1.1
+drag_coef_area = 0.38
+rolling_resistance = 0.016
+brake_decel_mps2 = 8.5
+sound_cylinders = 2
+sound_gain_db = -5.0

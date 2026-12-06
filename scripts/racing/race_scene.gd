@@ -3,8 +3,6 @@ extends Node3D
 
 const MENU_SCENE: String = "res://scenes/main_menu/main_menu.tscn"
 const TREE_DISTANCE: float = 7.0
-const PLAYER_PAINT: Color = Color("d1202f")
-const RIVAL_PAINT: Color = Color("1f6fd1")
 const PLAYER_SUIT: Color = Color("1a1a1a")
 const RIVAL_SUIT: Color = Color("e0e0e0")
 const RIVAL_VOLUME_OFFSET_DB: float = -4.0
@@ -22,7 +20,8 @@ var _false_start_shown: Dictionary = {}
 func _ready() -> void:
 	get_tree().paused = false
 	var config: RaceConfig = load(GameSettings.RACE_PATH)
-	var moto: MotoData = load(GameSettings.MOTO_PATH)
+	var moto: MotoData = GameSettings.selected_moto()
+	var catalog: CustomizationCatalog = GameSettings.catalog()
 	TrackBuilder.build(self, config)
 	_tree = StartTreeView.new()
 	_tree.build(config.amber_count)
@@ -44,7 +43,7 @@ func _ready() -> void:
 	for i in racers.size():
 		var view := MotorcycleView.new()
 		add_child(view)
-		view.build(moto, PLAYER_PAINT if i == 0 else RIVAL_PAINT, PLAYER_SUIT if i == 0 else RIVAL_SUIT)
+		view.build(moto, SaveManager.get_look(moto.category) if i == 0 else _rival_look(catalog, seed_value), catalog, PLAYER_SUIT if i == 0 else RIVAL_SUIT)
 		view.position.x = TrackBuilder.lane_x(i)
 		var audio := EngineAudio.new()
 		view.add_child(audio)
@@ -86,3 +85,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_results(ranking: Array[Racer]) -> void:
 	var is_record: bool = _player.is_valid() and SaveManager.submit_et(_player.sim.data.category, _player.elapsed_time)
 	_hud.show_results(ranking, is_record)
+
+
+func _rival_look(catalog: CustomizationCatalog, seed_value: int) -> MotoLook:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var look := MotoLook.new()
+	look.paint_index = rng.randi_range(0, catalog.paints.size() - 1)
+	look.rim_index = rng.randi_range(0, catalog.rims.size() - 1)
+	look.fairing_index = rng.randi_range(0, catalog.fairing_names.size() - 1)
+	return look

@@ -34,3 +34,12 @@ MENU,MENÚ
 PAUSE,PAUSA
 RESUME,CONTINUAR
 GEAR,MARCHA
+GARAGE,GARAJE
+GARAGE_HINT,Arrastra para girar · rueda para acercar
+OPT_PAINT,Pintura
+OPT_RIMS,Llantas
+OPT_FAIRING,Carenado
+OPT_EXHAUST,Escape
+STAT_POWER,Par
+STAT_GEARS,marchas
+STAT_EST,Estimado 402 m

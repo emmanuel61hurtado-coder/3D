@@ -1,9 +1,6 @@
 extends SceneTree
 ## Pruebas headless: godot --headless --path . -s res://tests/test_simulation.gd
 
-const DT: float = 1.0 / 120.0
-const QUARTER_MILE: float = 402.336
-const MAX_TIME: float = 60.0
 const MOTO_PATH: String = "res://data/motorcycles/street_125.tres"
 
 var _failures: int = 0
@@ -29,27 +26,20 @@ func _init() -> void:
 	input.throttle = 1.0
 	for i in 1200:
 		input.shift_up = sim.should_upshift(base.auto_shift_rpm)
-		sim.step(DT, input)
+		sim.step(1.0 / 60.0, input)
 	check(sim.transmission.gear > 2, "sube marchas")
 	check(sim.engine.rpm <= base.max_rpm, "rpm limitadas")
+
+	var sport: float = run_quarter(load("res://data/motorcycles/sport_300.tres"))
+	print("Sport 300 ET: %.3f s" % sport)
+	check(sport < et - 3.0, "categoría superior más rápida")
 
 	print("FALLOS: %d" % _failures)
 	quit(1 if _failures > 0 else 0)
 
 
 func run_quarter(moto: MotoData) -> float:
-	var sim := MotoSimulation.new(moto)
-	var input := DriverInput.new()
-	input.throttle = 1.0
-	var t: float = 0.0
-	while t < MAX_TIME:
-		input.shift_up = sim.should_upshift(moto.auto_shift_rpm)
-		var prev: float = sim.distance
-		sim.step(DT, input)
-		t += DT
-		if sim.distance >= QUARTER_MILE:
-			return t - DT * (sim.distance - QUARTER_MILE) / (sim.distance - prev)
-	return MAX_TIME
+	return QuarterMileEstimator.estimate(moto)["et"]
 
 
 func check(ok: bool, label: String) -> void:
