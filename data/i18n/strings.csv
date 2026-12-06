@@ -1,0 +1,36 @@
+keys,es
+MENU_TITLE,CUARTO DE MILLA
+MENU_SUB,DRAG RACING 3D
+MENU_QUICK,CARRERA RÁPIDA
+MENU_QUIT,SALIR
+OPT_GEARBOX,Transmisión
+OPT_AUTO,Automática
+OPT_MANUAL,Manual
+OPT_MODE,Dificultad
+OPT_EASY,Sencilla (salida asistida)
+OPT_HARD,Avanzada (freno en salida)
+OPT_RIVAL,Rival
+RECORD,Récord personal
+NO_RECORD,Sin récord
+HINT_EASY,Acelera (W) cuando se encienda la luz VERDE
+HINT_HARD,Mantén S, sube vueltas con W y suelta S en la luz VERDE
+CONTROLS,W acelerar · S frenar · Shift/Ctrl marchas · C cámara · Esc pausa
+FALSE_START,¡SALIDA EN FALSO!
+GO,¡YA!
+FINISH,META
+RES_TITLE,RESULTADOS
+RES_WIN,¡VICTORIA!
+RES_LOSE,DERROTA
+RES_NEW_RECORD,¡NUEVO RÉCORD!
+COL_RIDER,Piloto
+COL_REACTION,Reacción
+COL_ET,Tiempo
+COL_TRAP,Vel. final
+DQ,DESCALIFICADO
+DNF,NO TERMINÓ
+YOU,Tú
+RETRY,REINTENTAR
+MENU,MENÚ
+PAUSE,PAUSA
+RESUME,CONTINUAR
+GEAR,MARCHA

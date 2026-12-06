@@ -3,7 +3,7 @@ extends RefCounted
 ## Un competidor: simulación + piloto + cronometraje con interpolación exacta.
 
 signal split_reached(split_name: String, time: float)
-signal finished
+signal finished(racer: Racer)
 
 const NOT_SET: float = -1.0
 
@@ -64,7 +64,7 @@ func update(dt: float, race_time: float) -> void:
 		finish_time = _cross_time(_config.distance_m, prev, now, dt, race_time)
 		elapsed_time = finish_time - launch_time
 		trap_speed = sim.speed
-		finished.emit()
+		finished.emit(self)
 
 
 func _cross_time(mark: float, prev: float, now: float, dt: float, race_time: float) -> float:

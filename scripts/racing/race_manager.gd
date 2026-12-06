@@ -26,7 +26,7 @@ func setup(race_config: RaceConfig, race_racers: Array[Racer], seed_value: int) 
 	countdown.light_changed.connect(light_changed.emit)
 	for racer in racers:
 		racer.driver.countdown = countdown
-		racer.finished.connect(racer_finished.emit.bind(racer))
+		racer.finished.connect(racer_finished.emit)
 
 
 func start() -> void:

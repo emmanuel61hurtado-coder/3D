@@ -1,9 +1,8 @@
 # PROJECT_STATUS
-- Fase actual: F4 Rival IA (terminada; F3 lógica de carrera hecha, falta escena)
-- Terminado: estructura res://, .gitignore, Input Map PC, Forward+/Mobile, MotoData + street_125.tres
-- Archivos clave: project.godot, scripts/motorcycle/moto_data.gd, data/motorcycles/street_125.tres
-- Errores pendientes: ninguno
-- Próxima tarea: escena de carrera, moto 3D, cámaras, HUD, sonido (F3 visual + F5)
-- Decisiones: táctil = botones en pantalla que disparan las mismas acciones (se crean en F10); curva de par en Nm (eje y), rpm normalizado (eje x). Street 125 objetivo ≈ 19-20 s / ~110 km/h.
-- Pruebas: godot --headless --path . -s res://tests/test_simulation.gd (Street 125 ET 20.9 s)
-- Pruebas carrera/IA: res://tests/test_race.gd. Perfiles IA: rookie, competitive, champion (data/opponents)
+- Fase actual: MVP jugable (F1-F5 terminadas con modelo provisional de primitivas)
+- Terminado: simulación determinista, carrera completa 402,3 m (semáforo, reacción, salida en falso, 60 ft, 201 m, ET, velocidad final), rival IA 3 perfiles, moto 3D procedural con piloto/manos/tablero, cámara 1ª/3ª persona con transición, motor sintetizado según RPM, HUD, pausa, resultados, récord guardado (user://save.json v1), menú con opciones reales.
+- Archivos clave: scripts/physics/*, scripts/racing/*, scripts/ai/*, scripts/motorcycle/motorcycle_view.gd, scripts/ui/*, data/*
+- Pruebas: godot --headless --path . -s res://tests/test_simulation.gd | test_race.gd
+- Errores pendientes: ninguno conocido. Modelo de moto hecho con primitivas (falta .glb de Blender).
+- Próxima tarea: F6 Garaje (cámara orbital, pintura/llantas) → F7 progresión/economía.
+- Decisiones: física 60 Hz; dificultad sencilla = moto retenida hasta acelerar, avanzada = mantener S y soltar en verde; sonido sintetizado propio (sin assets externos); textos vía data/i18n/strings.csv.

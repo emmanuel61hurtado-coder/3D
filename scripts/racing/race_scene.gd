@@ -1,0 +1,88 @@
+extends Node3D
+## Monta la carrera: pista, motos, cámaras, sonido y HUD. Conecta sistemas por señales.
+
+const MENU_SCENE: String = "res://scenes/main_menu/main_menu.tscn"
+const TREE_DISTANCE: float = 7.0
+const PLAYER_PAINT: Color = Color("d1202f")
+const RIVAL_PAINT: Color = Color("1f6fd1")
+const PLAYER_SUIT: Color = Color("1a1a1a")
+const RIVAL_SUIT: Color = Color("e0e0e0")
+const RIVAL_VOLUME_OFFSET_DB: float = -4.0
+
+var _manager: RaceManager
+var _player: Racer
+var _rival: Racer
+var _views: Array[MotorcycleView] = []
+var _camera: CameraManager
+var _tree: StartTreeView
+var _hud: RaceHUD
+var _false_start_shown: Dictionary = {}
+
+
+func _ready() -> void:
+	get_tree().paused = false
+	var config: RaceConfig = load(GameSettings.RACE_PATH)
+	var moto: MotoData = load(GameSettings.MOTO_PATH)
+	TrackBuilder.build(self, config)
+	_tree = StartTreeView.new()
+	_tree.build(config.amber_count)
+	_tree.position.z = -TREE_DISTANCE
+	add_child(_tree)
+
+	var player_driver := PlayerDriver.new()
+	player_driver.automatic = GameSettings.automatic
+	player_driver.assisted = GameSettings.assisted
+	var profile: AIProfile = GameSettings.opponent_profile()
+	var seed_value: int = Time.get_ticks_usec()
+	_player = Racer.new(tr("YOU"), true, moto, player_driver, config)
+	_rival = Racer.new(profile.display_name, false, moto, OpponentAI.new(profile, seed_value), config)
+	_manager = RaceManager.new()
+	add_child(_manager)
+	var racers: Array[Racer] = [_player, _rival]
+	_manager.setup(config, racers, seed_value)
+
+	for i in racers.size():
+		var view := MotorcycleView.new()
+		add_child(view)
+		view.build(moto, PLAYER_PAINT if i == 0 else RIVAL_PAINT, PLAYER_SUIT if i == 0 else RIVAL_SUIT)
+		view.position.x = TrackBuilder.lane_x(i)
+		var audio := EngineAudio.new()
+		view.add_child(audio)
+		audio.attach(racers[i].sim)
+		if i > 0:
+			audio.volume_db += RIVAL_VOLUME_OFFSET_DB
+		_views.append(view)
+		view.update_from(racers[i].sim, 0.0, 0.0)
+	_camera = CameraManager.new()
+	add_child(_camera)
+	_camera.follow(_views[0])
+
+	_hud = RaceHUD.new()
+	add_child(_hud)
+	_hud.setup(_manager, _player, _rival, config, tr("HINT_EASY") if GameSettings.assisted else tr("HINT_HARD"))
+	_hud.retry_requested.connect(func() -> void: get_tree().reload_current_scene())
+	_hud.menu_requested.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
+	_manager.light_changed.connect(func(index: int) -> void: _tree.show_light(index, _manager.countdown.green_index()))
+	_manager.results_ready.connect(_on_results)
+	_manager.start()
+
+
+func _process(delta: float) -> void:
+	var racers: Array[Racer] = [_player, _rival]
+	for i in racers.size():
+		_views[i].update_from(racers[i].sim, 0.0, delta)
+		if racers[i].false_start and not _false_start_shown.has(i):
+			_false_start_shown[i] = true
+			_tree.show_false_start()
+			if racers[i].is_player:
+				_hud.flash_false_start()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_camera"):
+		_camera.toggle()
+
+
+func _on_results(ranking: Array[Racer]) -> void:
+	var is_record: bool = _player.is_valid() and SaveManager.submit_et(_player.sim.data.category, _player.elapsed_time)
+	_hud.show_results(ranking, is_record)
