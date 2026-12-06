@@ -1,8 +1,8 @@
 extends Node3D
 ## Garaje 3D: cámara orbital, selección de moto y personalización visual con vista inmediata.
 
-const MENU_SCENE: String = "res://scenes/main_menu/main_menu.tscn"
-const RACE_SCENE: String = "res://scenes/race/race.tscn"
+const MENU_SCENE: String = "res://scenes/menus/main_menu.tscn"
+const RACE_SCENE: String = "res://scenes/races/race.tscn"
 const RIDER_SUIT: Color = Color("1a1a1a")
 const SWATCH_SIZE: Vector2 = Vector2(44, 44)
 const KMH: float = 3.6

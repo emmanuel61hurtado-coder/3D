@@ -2,7 +2,7 @@ extends Node
 ## Opciones elegidas por el jugador (estado global real).
 
 const MOTO_PATHS: PackedStringArray = ["res://data/motorcycles/street_125.tres", "res://data/motorcycles/sport_300.tres"]
-const CATALOG_PATH: String = "res://data/components/catalog.tres"
+const CATALOG_PATH: String = "res://data/customization/catalog.tres"
 const RACE_PATH: String = "res://data/races/quarter_mile.tres"
 const OPPONENTS: PackedStringArray = ["rookie", "competitive", "champion"]
 const OPPONENT_PATH: String = "res://data/opponents/%s.tres"

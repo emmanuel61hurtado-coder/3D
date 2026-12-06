@@ -2,7 +2,7 @@ extends Node3D
 ## Menú principal con moto girando en exhibición. Cada opción cambia algo real.
 
 const GARAGE_SCENE: String = "res://scenes/garage/garage.tscn"
-const RACE_SCENE: String = "res://scenes/race/race.tscn"
+const RACE_SCENE: String = "res://scenes/races/race.tscn"
 const SPIN_SPEED: float = 0.35
 const SHOWCASE_SUIT: Color = Color("1a1a1a")
 

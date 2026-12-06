@@ -1,7 +1,7 @@
 extends Node3D
 ## Monta la carrera: pista, motos, cámaras, sonido y HUD. Conecta sistemas por señales.
 
-const MENU_SCENE: String = "res://scenes/main_menu/main_menu.tscn"
+const MENU_SCENE: String = "res://scenes/menus/main_menu.tscn"
 const TREE_DISTANCE: float = 7.0
 const PLAYER_SUIT: Color = Color("1a1a1a")
 const RIVAL_SUIT: Color = Color("e0e0e0")
