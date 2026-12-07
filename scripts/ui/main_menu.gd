@@ -14,6 +14,7 @@ const PANEL: Color = Color(0.008, 0.012, 0.02, 0.82)
 
 var _cover: TextureRect
 var _cover_name: Label
+var _start_hint: Label
 
 
 func _ready() -> void:
@@ -103,7 +104,7 @@ func _build_ui(moto: MotoData) -> void:
 	var setup := _panel(Color(1, 1, 1, 0.22))
 	right.add_child(setup)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 12)
 	setup.add_child(box)
 	var modes: Array = []
 	for id in GameSettings.DRIVING_MODES:
@@ -199,7 +200,10 @@ func _menu_button(index: int, text: String, hint: String, highlighted: bool, act
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
 	words.add_child(UITheme.label(text, 24, UITheme.WHITE))
-	words.add_child(UITheme.label(hint, 13, MUTED))
+	var hint_label := UITheme.label(hint, 13, MUTED)
+	words.add_child(hint_label)
+	if index == 1:
+		_start_hint = hint_label
 	var arrow := UITheme.label("»", 30, UITheme.WHITE)
 	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	arrow.custom_minimum_size.x = 40
@@ -249,17 +253,52 @@ func _plate(fill: Color, edge: Color) -> StyleBoxFlat:
 	return st
 
 
+## Fila de ajuste estilo carreras: etiqueta en mayúsculas con marca roja y selector en placa inclinada.
 func _option(parent: Control, title: String, items: Array, selected: int, on_select: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	var l := UITheme.label(title, 18)
-	l.custom_minimum_size.x = 150
+	row.add_theme_constant_override("separation", 12)
+	var tick := ColorRect.new()
+	tick.color = RED
+	tick.custom_minimum_size = Vector2(4, 22)
+	tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(tick)
+	var l := UITheme.label(title.to_upper(), 14, MUTED)
+	l.custom_minimum_size.x = 130
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(l)
 	var opt := OptionButton.new()
-	opt.custom_minimum_size.x = 260
+	opt.custom_minimum_size = Vector2(290, 48)
+	opt.add_theme_font_size_override("font_size", 18)
+	opt.add_theme_color_override("font_color", UITheme.WHITE)
+	opt.add_theme_color_override("font_hover_color", Color.WHITE)
+	opt.add_theme_color_override("font_focus_color", Color.WHITE)
+	opt.clip_text = true
+	var normal := _plate(Color(0.07, 0.08, 0.1, 0.92), Color(0.5, 0.52, 0.58, 0.6))
+	var hover := _plate(Color(0.45, 0.03, 0.06, 0.95), RED)
+	for st in [normal, hover]:
+		st.content_margin_left = 22
+		st.content_margin_right = 22
+		st.border_width_left = 4
+	opt.add_theme_stylebox_override("normal", normal)
+	opt.add_theme_stylebox_override("hover", hover)
+	opt.add_theme_stylebox_override("focus", hover)
+	opt.add_theme_stylebox_override("pressed", hover)
 	for item in items:
 		opt.add_item(item)
 	opt.select(selected)
 	opt.item_selected.connect(on_select)
+	var popup := opt.get_popup()
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(0.04, 0.045, 0.06, 0.97)
+	panel.border_color = RED
+	panel.set_border_width_all(1)
+	panel.border_width_left = 4
+	panel.set_content_margin_all(6)
+	popup.add_theme_stylebox_override("panel", panel)
+	var sel := StyleBoxFlat.new()
+	sel.bg_color = RED_DARK
+	popup.add_theme_stylebox_override("hover", sel)
+	popup.add_theme_font_size_override("font_size", 18)
 	row.add_child(opt)
 	parent.add_child(row)
 	return row
@@ -269,3 +308,5 @@ func _show_cover() -> void:
 	var track: TrackConditions = GameSettings.track()
 	_cover.texture = load(track.cover_path) if track.cover_path != "" else null
 	_cover_name.text = "%s · %s" % [track.display_name, track.surface_name]
+	if _start_hint != null:
+		_start_hint.text = track.display_name
