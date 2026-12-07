@@ -19,6 +19,7 @@ var _speed_label: Label
 var _gear_label: Label
 var _rpm_bar: ProgressBar
 var _rpm_fill: StyleBoxFlat
+var _status: Label
 var _message: Label
 var _splits: Label
 var _lamps: Array[ColorRect] = []
@@ -124,6 +125,9 @@ func _build_dash(root: Control) -> void:
 	_rpm_fill.set_content_margin_all(0)
 	_rpm_bar.add_theme_stylebox_override("fill", _rpm_fill)
 	box.add_child(_rpm_bar)
+	_status = UITheme.label("", 18, UITheme.ORANGE)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_status)
 
 
 func _process(delta: float) -> void:
@@ -132,6 +136,14 @@ func _process(delta: float) -> void:
 	_gear_label.text = str(sim.transmission.gear)
 	_rpm_bar.value = sim.engine.rpm
 	_rpm_fill.bg_color = UITheme.RED if sim.engine.rpm >= sim.data.auto_shift_rpm else UITheme.WHITE
+	var flags: PackedStringArray = []
+	if sim.wheelspin:
+		flags.append(tr("WHEELSPIN"))
+	if sim.wheelie_ratio > 1.0:
+		flags.append(tr("WHEELIE"))
+	if sim.clutch_slipping:
+		flags.append(tr("CLUTCH"))
+	_status.text = " · ".join(flags)
 	for i in _progress.size():
 		_progress[i].value = [_player, _rival][i].sim.distance
 	var green: float = _manager.countdown.green_time

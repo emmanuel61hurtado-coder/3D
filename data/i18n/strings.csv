@@ -3,18 +3,13 @@ MENU_TITLE,CUARTO DE MILLA
 MENU_SUB,DRAG RACING 3D
 MENU_QUICK,CARRERA RÁPIDA
 MENU_QUIT,SALIR
-OPT_GEARBOX,Transmisión
-OPT_AUTO,Automática
-OPT_MANUAL,Manual
-OPT_MODE,Dificultad
-OPT_EASY,Sencilla (salida asistida)
-OPT_HARD,Avanzada (freno en salida)
+OPT_MODE,Conducción
 OPT_RIVAL,Rival
 RECORD,Récord personal
 NO_RECORD,Sin récord
 HINT_EASY,Acelera (W) cuando se encienda la luz VERDE
-HINT_HARD,Mantén S, sube vueltas con W y suelta S en la luz VERDE
-CONTROLS,W acelerar · S frenar · Shift/Ctrl marchas · C cámara · Esc pausa
+HINT_HARD,"Mantén S, sube vueltas con W y suelta S en la luz VERDE"
+CONTROLS,"W acelerar · S frenar · Espacio embrague · Shift/Ctrl marchas · C cámara · Esc pausa"
 FALSE_START,¡SALIDA EN FALSO!
 GO,¡YA!
 FINISH,META
@@ -43,3 +38,14 @@ OPT_EXHAUST,Escape
 STAT_POWER,Par
 STAT_GEARS,marchas
 STAT_EST,Estimado 402 m
+HINT_PRO,"Aprieta el embrague (Espacio), sube vueltas con W y suelta el embrague en la VERDE"
+OPT_TC,Control de tracción
+OPT_AW,Anti-wheelie
+OPT_DISTANCE,Distancia
+OPT_CUSTOM,Personalizada
+OPT_TRACK,Condiciones
+ON,Activado
+OFF,Desactivado
+WHEELSPIN,PATINA
+WHEELIE,WHEELIE
+CLUTCH,EMBRAGUE

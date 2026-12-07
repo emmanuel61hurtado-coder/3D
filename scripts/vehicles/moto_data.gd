@@ -4,6 +4,13 @@ extends Resource
 
 @export var display_name: String = ""
 @export var category: StringName = &""
+@export_group("Ficha técnica")
+@export var displacement_cc: int = 0
+@export var engine_layout: String = ""
+@export var fuel_system: String = ""
+@export var cooling: String = ""
+@export var suspension: String = ""
+@export var tires: String = ""
 @export_group("Masa y geometría")
 @export var mass_kg: float = 0.0           ## moto + piloto
 @export var wheelbase_m: float = 0.0
@@ -17,6 +24,8 @@ extends Resource
 @export var max_rpm: float = 0.0
 @export var rev_limit_rpm: float = 0.0
 @export var limiter_hysteresis_rpm: float = 0.0
+@export var engine_friction_nm_per_krpm: float = 0.0   ## pérdidas mecánicas internas (freno motor)
+@export var throttle_response_per_s: float = 0.0       ## velocidad de apertura del acelerador
 @export var rpm_rise_rate: float = 0.0     ## rpm/s en vacío (inercia)
 @export var rpm_fall_rate: float = 0.0
 @export var start_temp_c: float = 0.0
@@ -30,9 +39,15 @@ extends Resource
 @export var drivetrain_efficiency: float = 0.0
 @export var shift_time_s: float = 0.0
 @export var clutch_engage_rpm: float = 0.0
+@export var clutch_capacity_nm: float = 0.0             ## par máximo que transmite el embrague
+@export var flywheel_boost: float = 0.0                 ## par extra de la inercia al soltar el embrague, fracción del par motor
 @export var auto_shift_rpm: float = 0.0
 @export_group("Agarre y resistencias")
 @export var tire_grip_coef: float = 0.0
+@export var tire_kinetic_ratio: float = 0.0             ## agarre al patinar / agarre estático
+@export var tire_optimal_temp_c: float = 0.0
+@export var tire_temp_window_c: float = 0.0
+@export var wheelie_loss_factor: float = 0.0            ## aceleración perdida por exceso de wheelie
 @export var drag_coef_area: float = 0.0    ## Cd·A en m²
 @export var rolling_resistance: float = 0.0
 @export var brake_decel_mps2: float = 0.0

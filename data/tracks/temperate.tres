@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TrackConditions" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/track_conditions.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Templado · asfalto preparado"
+air_temp_c = 25.0
+humidity_pct = 45.0
+pressure_hpa = 1013.25
+track_temp_c = 38.0
+surface_name = "Asfalto preparado"
+surface_grip = 1.08

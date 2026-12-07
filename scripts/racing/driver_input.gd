@@ -4,5 +4,6 @@ extends RefCounted
 
 var throttle: float = 0.0
 var brake: bool = false
+var clutch: float = 0.0     ## 0 = soltado (embragado), 1 = maneta apretada (desembragado)
 var shift_up: bool = false
 var shift_down: bool = false

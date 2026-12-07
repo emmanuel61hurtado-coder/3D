@@ -4,7 +4,8 @@ extends Node3D
 
 const TIRE_WIDTH: float = 0.13
 const SPOKES: int = 5
-const WHEELIE_START: float = 0.75     ## fracción de wheelie_ratio donde empieza a levantarse
+const WHEELIE_START: float = 0.85     ## wheelie_ratio a partir del cual la suspensión delantera se descarga visiblemente
+const WHEELIE_FULL: float = 1.3
 const WHEELIE_MAX_DEG: float = 14.0
 const SQUAT_PER_MPS2: float = 0.006   ## rad de cabeceo por m/s²
 const VIBRATION_M: float = 0.0035
@@ -180,7 +181,7 @@ func update_from(sim: MotoSimulation, start_z: float, delta: float) -> void:
 	_wheel_angle += sim.speed / _moto.wheel_radius_m * delta
 	for wheel in _wheels:
 		wheel.rotation.x = -_wheel_angle
-	var lift: float = clampf((sim.wheelie_ratio - WHEELIE_START) / (1.0 - WHEELIE_START), 0.0, 1.0)
+	var lift: float = clampf((sim.wheelie_ratio - WHEELIE_START) / (WHEELIE_FULL - WHEELIE_START), 0.0, 1.0)
 	_pitch = lerpf(_pitch, deg_to_rad(WHEELIE_MAX_DEG) * lift, 1.0 - exp(-SMOOTH * delta))
 	_pivot.rotation.x = _pitch
 	_body.rotation.x = lerpf(_body.rotation.x, sim.acceleration * SQUAT_PER_MPS2, 1.0 - exp(-SMOOTH * delta))

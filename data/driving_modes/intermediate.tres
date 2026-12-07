@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AssistSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/physics/assist_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Intermedio"
+manual_clutch = false
+auto_shift = false
+launch_hold = false
+traction_control = true
+anti_wheelie = true
+configurable = true

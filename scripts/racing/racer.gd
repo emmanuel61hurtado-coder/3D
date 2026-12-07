@@ -21,10 +21,11 @@ var splits: Dictionary = {}
 var _config: RaceConfig
 
 
-func _init(name: String, player: bool, moto: MotoData, race_driver: RaceDriver, config: RaceConfig) -> void:
+func _init(name: String, player: bool, moto: MotoData, race_driver: RaceDriver, config: RaceConfig,
+		track: TrackConditions = null, assists: AssistSettings = null) -> void:
 	display_name = name
 	is_player = player
-	sim = MotoSimulation.new(moto)
+	sim = MotoSimulation.new(moto, track, assists)
 	driver = race_driver
 	_config = config
 
@@ -56,6 +57,8 @@ func update(dt: float, race_time: float) -> void:
 		false_start = reaction_time < 0.0
 	for i in _config.split_marks_m.size():
 		var mark: float = _config.split_marks_m[i]
+		if mark >= _config.distance_m:
+			continue
 		if prev < mark and now >= mark:
 			var t: float = _cross_time(mark, prev, now, dt, race_time) - launch_time
 			splits[_config.split_names[i]] = t

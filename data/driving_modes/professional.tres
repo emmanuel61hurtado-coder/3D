@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AssistSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/physics/assist_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Profesional"
+manual_clutch = true
+auto_shift = false
+launch_hold = false
+traction_control = false
+anti_wheelie = false
+configurable = false

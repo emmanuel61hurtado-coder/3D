@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RaceConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/racing/race_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Octavo de milla"
+distance_m = 201.168
+split_names = PackedStringArray("60 ft", "100 m")
+split_marks_m = PackedFloat32Array(18.288, 100.0)
+stage_time_s = 2.0
+random_delay_min_s = 0.5
+random_delay_max_s = 2.0
+amber_count = 3
+amber_interval_s = 0.5
+max_race_time_s = 45.0
+results_delay_s = 2.5
+prize_money = 300

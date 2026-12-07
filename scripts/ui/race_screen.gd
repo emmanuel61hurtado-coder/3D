@@ -19,7 +19,9 @@ var _false_start_shown: Dictionary = {}
 
 func _ready() -> void:
 	get_tree().paused = false
-	var config: RaceConfig = load(GameSettings.RACE_PATH)
+	var config: RaceConfig = GameSettings.race_config()
+	var track: TrackConditions = GameSettings.track()
+	var assists: AssistSettings = GameSettings.assists()
 	var moto: MotoData = GameSettings.selected_moto()
 	var catalog: CustomizationCatalog = GameSettings.catalog()
 	TrackBuilder.build(self, config)
@@ -28,13 +30,11 @@ func _ready() -> void:
 	_tree.position.z = -TREE_DISTANCE
 	add_child(_tree)
 
-	var player_driver := PlayerDriver.new()
-	player_driver.automatic = GameSettings.automatic
-	player_driver.assisted = GameSettings.assisted
+	var player_driver := PlayerDriver.new(assists)
 	var profile: AIProfile = GameSettings.opponent_profile()
 	var seed_value: int = Time.get_ticks_usec()
-	_player = Racer.new(tr("YOU"), true, moto, player_driver, config)
-	_rival = Racer.new(profile.display_name, false, moto, OpponentAI.new(profile, seed_value), config)
+	_player = Racer.new(tr("YOU"), true, moto, player_driver, config, track, assists)
+	_rival = Racer.new(profile.display_name, false, moto, OpponentAI.new(profile, seed_value), config, track)
 	_manager = RaceManager.new()
 	add_child(_manager)
 	var racers: Array[Racer] = [_player, _rival]
@@ -58,7 +58,7 @@ func _ready() -> void:
 
 	_hud = RaceHUD.new()
 	add_child(_hud)
-	_hud.setup(_manager, _player, _rival, config, tr("HINT_EASY") if GameSettings.assisted else tr("HINT_HARD"))
+	_hud.setup(_manager, _player, _rival, config, _hint(assists))
 	_hud.retry_requested.connect(func() -> void: get_tree().reload_current_scene())
 	_hud.menu_requested.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	_manager.light_changed.connect(func(index: int) -> void: _tree.show_light(index, _manager.countdown.green_index()))
@@ -95,3 +95,9 @@ func _rival_look(catalog: CustomizationCatalog, seed_value: int) -> MotoLook:
 	look.rim_index = rng.randi_range(0, catalog.rims.size() - 1)
 	look.fairing_index = rng.randi_range(0, catalog.fairing_names.size() - 1)
 	return look
+
+
+func _hint(assists: AssistSettings) -> String:
+	if assists.manual_clutch:
+		return tr("HINT_PRO")
+	return tr("HINT_EASY") if assists.launch_hold else tr("HINT_HARD")

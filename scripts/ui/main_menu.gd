@@ -36,7 +36,7 @@ func _build_ui(moto: MotoData) -> void:
 	add_child(layer)
 	var box := VBoxContainer.new()
 	box.theme = UITheme.build()
-	box.position = Vector2(80, 120)
+	box.position = Vector2(80, 60)
 	box.add_theme_constant_override("separation", 14)
 	layer.add_child(box)
 	box.add_child(UITheme.label(tr("MENU_TITLE"), 64, UITheme.WHITE))
@@ -44,10 +44,43 @@ func _build_ui(moto: MotoData) -> void:
 	box.add_child(UITheme.label(moto.display_name, 22, UITheme.ORANGE))
 	var best: float = SaveManager.get_best(moto.category)
 	box.add_child(UITheme.label("%s: %s" % [tr("RECORD"), "%.3f s" % best if best > 0.0 else tr("NO_RECORD")], 20, UITheme.STEEL.lightened(0.5)))
-	_option(box, tr("OPT_GEARBOX"), [tr("OPT_AUTO"), tr("OPT_MANUAL")], 0 if GameSettings.automatic else 1,
-		func(i: int) -> void: GameSettings.automatic = i == 0)
-	_option(box, tr("OPT_MODE"), [tr("OPT_EASY"), tr("OPT_HARD")], 0 if GameSettings.assisted else 1,
-		func(i: int) -> void: GameSettings.assisted = i == 0)
+	var modes: Array = []
+	for id in GameSettings.DRIVING_MODES:
+		modes.append((load(GameSettings.DRIVING_MODE_PATH % id) as AssistSettings).display_name)
+	var on_off: Array = [tr("ON"), tr("OFF")]
+	var tc_row := _option(box, tr("OPT_TC"), on_off, 0 if GameSettings.traction_control else 1,
+		func(i: int) -> void: GameSettings.traction_control = i == 0)
+	var aw_row := _option(box, tr("OPT_AW"), on_off, 0 if GameSettings.anti_wheelie else 1,
+		func(i: int) -> void: GameSettings.anti_wheelie = i == 0)
+	var mode_row := _option(box, tr("OPT_MODE"), modes, GameSettings.driving_mode, func(i: int) -> void:
+		GameSettings.driving_mode = i
+		var configurable: bool = GameSettings.assists().configurable
+		tc_row.visible = configurable
+		aw_row.visible = configurable)
+	box.move_child(mode_row, tc_row.get_index())
+	tc_row.visible = GameSettings.assists().configurable
+	aw_row.visible = tc_row.visible
+	var distances: Array = []
+	for path in GameSettings.RACE_PATHS:
+		distances.append("%d m" % roundi((load(path) as RaceConfig).distance_m))
+	distances.append(tr("OPT_CUSTOM"))
+	var spin := SpinBox.new()
+	spin.min_value = GameSettings.CUSTOM_DISTANCE_MIN
+	spin.max_value = GameSettings.CUSTOM_DISTANCE_MAX
+	spin.step = 10.0
+	spin.suffix = "m"
+	spin.value = GameSettings.custom_distance_m
+	spin.value_changed.connect(func(v: float) -> void: GameSettings.custom_distance_m = v)
+	var distance_row := _option(box, tr("OPT_DISTANCE"), distances, GameSettings.race_index, func(i: int) -> void:
+		GameSettings.race_index = i
+		spin.visible = i == GameSettings.RACE_PATHS.size())
+	spin.visible = GameSettings.race_index == GameSettings.RACE_PATHS.size()
+	distance_row.add_child(spin)
+	var tracks: Array = []
+	for id in GameSettings.TRACKS:
+		tracks.append((load(GameSettings.TRACK_PATH % id) as TrackConditions).display_name)
+	_option(box, tr("OPT_TRACK"), tracks, GameSettings.track_index,
+		func(i: int) -> void: GameSettings.track_index = i)
 	var rivals: Array = []
 	for id in GameSettings.OPPONENTS:
 		rivals.append((load(GameSettings.OPPONENT_PATH % id) as AIProfile).display_name)
@@ -60,10 +93,10 @@ func _build_ui(moto: MotoData) -> void:
 	start.grab_focus.call_deferred()
 
 
-func _option(parent: Control, title: String, items: Array, selected: int, on_select: Callable) -> void:
+func _option(parent: Control, title: String, items: Array, selected: int, on_select: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	var l := UITheme.label(title, 20)
-	l.custom_minimum_size.x = 140
+	l.custom_minimum_size.x = 200
 	row.add_child(l)
 	var opt := OptionButton.new()
 	opt.custom_minimum_size.x = 300
@@ -73,3 +106,4 @@ func _option(parent: Control, title: String, items: Array, selected: int, on_sel
 	opt.item_selected.connect(on_select)
 	row.add_child(opt)
 	parent.add_child(row)
+	return row
