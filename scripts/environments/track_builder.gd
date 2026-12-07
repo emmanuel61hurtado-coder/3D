@@ -38,6 +38,7 @@ static func build(root: Node3D, config: RaceConfig, conditions: TrackConditions)
 	for i in config.split_marks_m.size():
 		if config.split_marks_m[i] < config.distance_m:
 			_board(root, config.split_names[i], -config.split_marks_m[i])
+	AssetLibrary.weather_all(root)
 
 
 static func lane_x(lane: int) -> float:

@@ -166,7 +166,7 @@ func _rider_and_dash(bars: Vector3, hips: Vector3, suit: StandardMaterial3D, dar
 		_part(_body, _box(Vector3(0.09, 0.1, 0.22)), dark, foot + Vector3(0, -0.02, -0.05))
 	first_person_anchor = Node3D.new()
 	first_person_anchor.position = hips + Vector3(0, 0.68, -0.16)
-	first_person_anchor.rotation_degrees.x = -17
+	first_person_anchor.rotation_degrees.x = -23
 	_body.add_child(first_person_anchor)
 	third_person_anchor = Node3D.new()
 	third_person_anchor.position = Vector3(0, 1.5, 3.4)

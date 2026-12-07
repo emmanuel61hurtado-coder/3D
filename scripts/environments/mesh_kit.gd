@@ -69,6 +69,7 @@ static func material(cheer: float, emission: float) -> ShaderMaterial:
 	m.shader = KIT_SHADER
 	m.set_shader_parameter("cheer", cheer)
 	m.set_shader_parameter("emission", emission)
+	m.set_shader_parameter("grime", AssetLibrary.grime_texture())
 	return m
 
 

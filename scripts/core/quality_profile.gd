@@ -18,6 +18,8 @@ extends Resource
 @export var ssr: bool = false
 @export var volumetric_fog: bool = false
 @export var glow: bool = true
+@export var dof: bool = false                    ## profundidad de campo lejana (lente real)
+@export var lens_fx: bool = false                ## aberración cromática, viñeta y grano de sensor
 @export var mesh_lod_threshold: float = 1.0      ## píxeles; mayor = LOD más agresivo
 @export var particle_ratio: float = 1.0          ## multiplicador de partículas (lluvia, humo)
 @export var scenery_density: float = 1.0         ## multiplicador de vegetación y público

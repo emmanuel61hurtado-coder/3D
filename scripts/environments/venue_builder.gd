@@ -447,7 +447,6 @@ static func _crowd(root: Node3D, xforms: Array[Transform3D], cheer: float, phone
 			down.append(xf)
 	# Sin sombras propias y con distancia de dibujado limitada: el público es lo más numeroso de la escena.
 	for mmi in [_kit(root, MeshKit.person(true), up, palette, cheer, 0.0), _kit(root, MeshKit.person(false), down, palette, cheer * 0.4, 0.0)]:
-		mmi.visibility_range_end = 180.0
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not screens.is_empty():
 		var quad := QuadMesh.new()

@@ -5,8 +5,8 @@ extends Camera3D
 signal mode_changed(first_person: bool)
 
 const BLEND_SPEED: float = 6.0
-const FOV_FIRST: float = 78.0
-const FOV_THIRD: float = 65.0
+const FOV_FIRST: float = 70.0       ## vertical; ≈ 102° horizontal en 16:9 (campo visual real desde el casco)
+const FOV_THIRD: float = 52.0
 
 var first_person: bool = true
 var _view: MotorcycleView

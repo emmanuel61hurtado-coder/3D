@@ -14,3 +14,4 @@ mesh_lod_threshold = 2.0
 particle_ratio = 0.7
 scenery_density = 0.8
 anisotropic_filter = 4
+lens_fx = true

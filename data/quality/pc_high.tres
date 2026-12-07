@@ -17,3 +17,6 @@ particle_ratio = 1.0
 scenery_density = 1.0
 night_light_shadows = true
 anisotropic_filter = 8
+ssil = true
+dof = true
+lens_fx = true

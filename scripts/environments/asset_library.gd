@@ -52,3 +52,51 @@ static func wet(base: StandardMaterial3D, wetness: float) -> StandardMaterial3D:
 	m.roughness = lerpf(1.0, 0.12, wetness)
 	m.metallic_specular = lerpf(0.5, 0.9, wetness)
 	return m
+
+
+static var _grime: NoiseTexture2D
+static var _grime_normal: NoiseTexture2D
+
+
+## Ruido tileable compartido para suciedad y micro-variación de rugosidad.
+static func grime_texture() -> NoiseTexture2D:
+	if _grime == null:
+		_grime = _noise(false)
+	return _grime
+
+
+static func _noise(normal: bool) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.frequency = 0.02
+	n.fractal_octaves = 5
+	var t := NoiseTexture2D.new()
+	t.noise = n
+	t.width = 512
+	t.height = 512
+	t.seamless = true
+	t.generate_mipmaps = true
+	t.as_normal_map = normal
+	t.bump_strength = 4.0
+	return t
+
+
+## Envejece los materiales lisos sin texturas (pintura, acero, plástico): rugosidad variable,
+## micro-relieve y sin brillo plástico uniforme. Las luces emisivas y los materiales PBR no se tocan.
+static func weather_all(root: Node) -> void:
+	if _grime_normal == null:
+		_grime_normal = _noise(true)
+	var done: Dictionary = {}
+	for node in root.find_children("*", "GeometryInstance3D", true, false):
+		var mat := (node as GeometryInstance3D).material_override as StandardMaterial3D
+		if mat == null or done.has(mat) or mat.albedo_texture != null or mat.emission_enabled or mat.vertex_color_use_as_albedo:
+			continue
+		done[mat] = true
+		mat.roughness_texture = grime_texture()
+		mat.roughness = clampf(mat.roughness + 0.25, 0.3, 1.0)
+		mat.normal_enabled = true
+		mat.normal_texture = _grime_normal
+		mat.normal_scale = 0.35
+		mat.uv1_triplanar = true
+		mat.uv1_world_triplanar = true
+		mat.uv1_scale = Vector3(0.6, 0.6, 0.6)
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
