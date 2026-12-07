@@ -487,21 +487,26 @@ static func _kit_chunk(root: Node3D, mesh: Mesh, xforms: Array[Transform3D], pal
 ## Personal de pista fotorrealista (impostores que giran hacia la cámara): juez de salida con
 ## bandera a cuadros, mecánicos junto a la línea y fotógrafo en el primer tramo.
 static func _starter(root: Node3D, pos: Vector3) -> void:
-	_staff(root, STAFF_FLAG, 2.45, pos)
+	_staff(root, STAFF_FLAG, 2.45, pos, 7.0)
 	_staff(root, STAFF_MECH_A, 1.7, Vector3(EDGE + 1.6, pos.y, 1.0))
 	_staff(root, STAFF_MECH_B, 1.8, Vector3(-EDGE - 2.2, pos.y, -2.5))
-	_staff(root, STAFF_PHOTO, 1.75, Vector3(EDGE + 1.3, pos.y, -20.0))
-	_staff(root, STAFF_PHOTO, 1.75, Vector3(-EDGE - 1.4, pos.y, -26.0))
+	for p in [Vector3(EDGE + 1.3, pos.y, -20.0), Vector3(-EDGE - 1.4, pos.y, -26.0)]:
+		_staff(root, STAFF_PHOTO, 1.75, p)
+		var flash := PhotoFlash.new()
+		flash.position = p + Vector3(-signf(p.x) * 0.3, 1.55, -0.2)
+		root.add_child(flash)
 
 
-static func _staff(root: Node3D, path: String, height: float, pos: Vector3) -> void:
+static func _staff(root: Node3D, path: String, height: float, pos: Vector3, excite: float = 1.0) -> void:
 	var tex: Texture2D = load(path)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(height * tex.get_width() / tex.get_height(), height)
 	quad.center_offset = Vector3(0, height * 0.5, 0)
 	var mi := MeshInstance3D.new()
 	mi.mesh = quad
-	mi.material_override = _card_material(tex, true, 0.006)
+	var mat := _card_material(tex, true, 0.006)
+	mat.set_shader_parameter("excite_gain", excite)
+	mi.material_override = mat
 	mi.position = pos
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)

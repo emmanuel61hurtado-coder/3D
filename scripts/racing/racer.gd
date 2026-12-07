@@ -18,6 +18,7 @@ var elapsed_time: float = NOT_SET    ## ET: desde que la moto se mueve hasta la 
 var trap_speed: float = 0.0
 var false_start: bool = false
 var splits: Dictionary = {}
+var last_input := DriverInput.new()   ## última entrada aplicada (la lee la capa de animación)
 var _config: RaceConfig
 
 
@@ -48,6 +49,7 @@ func update(dt: float, race_time: float) -> void:
 	if has_finished():
 		input.throttle = 0.0
 		input.brake = true
+	last_input = input
 	var prev: float = sim.distance
 	sim.step(dt, input)
 	var now: float = sim.distance

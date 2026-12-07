@@ -45,7 +45,6 @@ func set_profile(index: int) -> void:
 	var high: bool = profile.soft_shadows
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM if high else RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50.0, 300.0)
 	RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_LOW, true, 0.5, 4, 50.0, 300.0)
-	RenderingServer.environment_set_ssr_roughness_quality(RenderingServer.ENV_SSR_ROUGHNESS_QUALITY_LOW)
 	RenderingServer.environment_set_volumetric_fog_volume_size(64 if high else 48, 48 if high else 32)
 	RenderingServer.environment_set_volumetric_fog_filter_active(high)
 	SaveManager.settings["quality"] = index

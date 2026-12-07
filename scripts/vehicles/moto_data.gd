@@ -57,4 +57,5 @@ extends Resource
 @export var brake_decel_mps2: float = 0.0
 @export_group("Sonido")
 @export var sound_cylinders: int = 1
+@export_enum("2T:2", "4T:4") var engine_stroke: int = 4   ## arquitectura: vibración, sonido y animación
 @export var sound_gain_db: float = 0.0

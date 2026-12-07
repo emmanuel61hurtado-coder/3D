@@ -5,12 +5,6 @@ extends Node3D
 const TIRE_WIDTH: float = 0.13
 const SPOKES: int = 5
 const PAINT_SHADER: Shader = preload("res://shaders/vehicle_paint.gdshader")
-const WHEELIE_START: float = 0.85     ## wheelie_ratio a partir del cual la suspensión delantera se descarga visiblemente
-const WHEELIE_FULL: float = 1.3
-const WHEELIE_MAX_DEG: float = 14.0
-const SQUAT_PER_MPS2: float = 0.006   ## rad de cabeceo por m/s²
-const VIBRATION_M: float = 0.0035
-const SMOOTH: float = 10.0
 
 var first_person_anchor: Node3D
 var third_person_anchor: Node3D
@@ -22,9 +16,6 @@ var _needle: Node3D
 var _speed_label: Label3D
 var _gear_label: Label3D
 var _shift_lamp: MeshInstance3D
-var _wheel_angle: float = 0.0
-var _pitch: float = 0.0
-var _time: float = 0.0
 var _moto: MotoData
 var _paint: StandardMaterial3D
 var _rim: StandardMaterial3D
@@ -33,6 +24,9 @@ var _naked: Node3D
 var _sport: Node3D
 var _model_material: ShaderMaterial
 var _grip_half_width: float = 0.27
+var telemetry := MotoTelemetry.new()      ## estado para animación (solo lectura de la física)
+var _animator := MotoAnimator.new()
+var _rider: RiderRig
 
 
 func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_color: Color, rival_variant: bool = false) -> void:
@@ -146,28 +140,18 @@ func _rider_and_dash(bars: Vector3, hips: Vector3, suit: StandardMaterial3D, dar
 	_gear_label = _label3d(dash, Vector3(0.06, -0.032, 0.02), 32)
 	_gear_label.modulate = UITheme.ORANGE
 	_shift_lamp = _part(dash, _sphere(0.008), _mat(UITheme.RED, 0.0, 0.5), Vector3(0, 0.05, 0.02))
-	var chest := hips + Vector3(0, 0.36, -0.3)
-	var torso := _beam(_body, hips, chest, 0.16, suit)
-	var helmet := _part(_body, _sphere(0.14), _paint, chest + Vector3(0, 0.2, -0.1))
-	var visor := _part(_body, _sphere(0.1), glass, chest + Vector3(0, 0.2, -0.17))
-	visor.scale = Vector3(1.1, 0.6, 0.6)
-	_hidden_in_fp.append_array([torso, helmet, visor])
-	for side in [-1.0, 1.0]:
-		var shoulder: Vector3 = chest + Vector3(side * 0.18, 0.02, 0)
-		var grip: Vector3 = bars + Vector3(side * _grip_half_width, 0, 0)
-		var elbow: Vector3 = (shoulder + grip) * 0.5 + Vector3(side * 0.08, -0.06, 0.04)
-		_beam(_body, shoulder, elbow, 0.05, suit)
-		_beam(_body, elbow, grip, 0.042, suit)
-		_part(_body, _sphere(0.045), dark, grip)
-		var knee: Vector3 = Vector3(side * 0.2, 0.55, -wb * 0.42)
-		var foot: Vector3 = Vector3(side * 0.17, 0.2, -wb * 0.2)
-		_beam(_body, hips + Vector3(side * 0.12, 0, 0), knee, 0.075, suit)
-		_beam(_body, knee, foot, 0.06, suit)
-		_part(_body, _box(Vector3(0.09, 0.1, 0.22)), dark, foot + Vector3(0, -0.02, -0.05))
+	_rider = RiderRig.new()
+	_body.add_child(_rider)
+	_rider.build(hips, bars, _grip_half_width, wb, suit, dark, _paint, glass)
+	_hidden_in_fp.append_array(_rider.fp_hidden)
+	# Cámara de 1.ª persona en los ojos del casco: hereda agachado, inercia y estabilización de la cabeza.
 	first_person_anchor = Node3D.new()
-	first_person_anchor.position = hips + Vector3(0, 0.68, -0.16)
+	first_person_anchor.position = Vector3(0, 0.12, 0.24)
 	first_person_anchor.rotation_degrees.x = -23
-	_body.add_child(first_person_anchor)
+	_rider.head.add_child(first_person_anchor)
+	var r: float = _moto.wheel_radius_m
+	_animator.setup(self, _pivot, _body, _wheels[0], _wheels[1], hips + Vector3(0, -0.04, 0.55),
+		Vector3(0.17, 0.05, 0.12), bars + Vector3(0, -0.1, -0.22), r)
 	third_person_anchor = Node3D.new()
 	third_person_anchor.position = Vector3(0, 1.5, 3.4)
 	third_person_anchor.rotation_degrees.x = -12
@@ -225,23 +209,23 @@ func set_first_person(enabled: bool) -> void:
 		node.visible = not enabled
 
 
-func update_from(sim: MotoSimulation, start_z: float, delta: float) -> void:
-	_time += delta
+func update_from(sim: MotoSimulation, start_z: float, delta: float, input: DriverInput = null, finished: bool = false) -> void:
 	position.z = start_z - sim.distance
-	_wheel_angle += sim.speed / _moto.wheel_radius_m * delta
-	for wheel in _wheels:
-		wheel.rotation.x = -_wheel_angle
-	var lift: float = clampf((sim.wheelie_ratio - WHEELIE_START) / (WHEELIE_FULL - WHEELIE_START), 0.0, 1.0)
-	_pitch = lerpf(_pitch, deg_to_rad(WHEELIE_MAX_DEG) * lift, 1.0 - exp(-SMOOTH * delta))
-	_pivot.rotation.x = _pitch
-	_body.rotation.x = lerpf(_body.rotation.x, sim.acceleration * SQUAT_PER_MPS2, 1.0 - exp(-SMOOTH * delta))
-	var rpm_frac: float = sim.engine.rpm / _moto.max_rpm
-	_body.position.y = sin(_time * sim.engine.rpm / 60.0 * TAU) * VIBRATION_M * rpm_frac
-	_needle.rotation.z = lerpf(deg_to_rad(120), deg_to_rad(-120), rpm_frac)
+	telemetry.sample(sim, input, finished, delta)
+	_animator.animate(telemetry, delta)
+	_rider.animate(telemetry, _animator.pitch, delta)
+	_needle.rotation.z = lerpf(deg_to_rad(120), deg_to_rad(-120), telemetry.rpm_frac)
 	_speed_label.text = "%d" % roundi(sim.speed * 3.6)
 	_gear_label.text = str(sim.transmission.gear)
-	var shift_now: bool = sim.engine.rpm >= _moto.auto_shift_rpm
-	(_shift_lamp.material_override as StandardMaterial3D).emission_enabled = shift_now
+	(_shift_lamp.material_override as StandardMaterial3D).emission_enabled = sim.engine.rpm >= _moto.auto_shift_rpm
+
+
+func celebrate() -> void:
+	_rider.celebrate()
+
+
+func set_night(enabled: bool) -> void:
+	_animator.set_night(enabled)
 
 
 func _beam(parent: Node3D, from: Vector3, to: Vector3, radius: float, mat: Material) -> MeshInstance3D:

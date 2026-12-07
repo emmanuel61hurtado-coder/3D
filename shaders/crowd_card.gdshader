@@ -9,6 +9,8 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform bool billboard = false;
 uniform float sway = 0.03;
 uniform float contact = 0.12;      // fracción inferior oscurecida (pies sobre el suelo)
+uniform float excite_gain = 1.0;    // cuánto amplifica el ánimo global el balanceo (bandera del juez: alto)
+global uniform float crowd_excitement;
 
 varying float v_flip;
 
@@ -16,8 +18,10 @@ void vertex() {
 	v_flip = INSTANCE_CUSTOM.g;
 	float phase = INSTANCE_CUSTOM.r * 6.2832;
 	float up = clamp(1.0 - UV.y, 0.0, 1.0);
-	VERTEX.x += sin(TIME * 2.6 + phase) * sway * pow(up, 1.6);
-	VERTEX.y += abs(cos(TIME * 3.9 + phase)) * sway * 0.4 * up;
+	float s = sway * (0.4 + crowd_excitement * excite_gain);
+	float speed = 1.0 + crowd_excitement;
+	VERTEX.x += sin(TIME * 2.6 * speed + phase) * s * pow(up, 1.6);
+	VERTEX.y += abs(cos(TIME * 3.9 * speed + phase)) * s * 0.4 * up;
 	if (billboard) {
 		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
 			vec4(normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz)), 0.0),

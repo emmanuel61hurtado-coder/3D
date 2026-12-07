@@ -2,6 +2,7 @@ shader_type spatial;
 // Atrezo combinado de MeshKit. INSTANCE_CUSTOM: rgb = color de la instancia, a = fase de animación.
 
 uniform float cheer = 0.0;
+global uniform float crowd_excitement;
 uniform float emission = 0.0;
 
 varying vec3 v_tint;
@@ -13,10 +14,11 @@ void vertex() {
 	v_tint = INSTANCE_CUSTOM.rgb;
 	v_mat = vec4(UV, UV2);
 	if (cheer > 0.0) {
+		float energy = cheer * (0.3 + crowd_excitement);
 		float phase = INSTANCE_CUSTOM.a * 6.2832;
-		float hop = pow(max(sin(TIME * (5.0 + INSTANCE_CUSTOM.a * 2.0) + phase), 0.0), 2.0) * cheer;
+		float hop = pow(max(sin(TIME * (5.0 + INSTANCE_CUSTOM.a * 2.0) + phase), 0.0), 2.0) * energy;
 		VERTEX.y += hop * 0.05;
-		VERTEX.x += UV2.x * sin(TIME * 6.0 + phase) * 0.08 * cheer;
+		VERTEX.x += UV2.x * sin(TIME * 6.0 + phase) * 0.08 * energy;
 		VERTEX.y += UV2.x * hop * 0.08;
 	}
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

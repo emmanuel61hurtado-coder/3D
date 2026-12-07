@@ -53,6 +53,7 @@ func _ready() -> void:
 			audio.volume_db += RIVAL_VOLUME_OFFSET_DB
 		_views.append(view)
 		view.update_from(racers[i].sim, 0.0, 0.0)
+		view.set_night(track.time_of_day == TrackConditions.TimeOfDay.NIGHT)
 	_camera = CameraManager.new()
 	add_child(_camera)
 	_camera.follow(_views[0])
@@ -68,14 +69,32 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_crowd(delta)
 	var racers: Array[Racer] = [_player, _rival]
 	for i in racers.size():
-		_views[i].update_from(racers[i].sim, 0.0, delta)
+		_views[i].update_from(racers[i].sim, 0.0, delta, racers[i].last_input, racers[i].has_finished())
 		if racers[i].false_start and not _false_start_shown.has(i):
 			_false_start_shown[i] = true
 			_tree.show_false_start()
 			if racers[i].is_player:
 				_hud.flash_false_start()
+
+
+## Ánimo del público: expectación en la cuenta atrás, estallido en la verde y en la meta.
+func _update_crowd(delta: float) -> void:
+	var target: float = 0.35
+	match _manager.state:
+		RaceManager.State.COUNTDOWN:
+			target = 0.5
+		RaceManager.State.RACING:
+			target = 0.75
+		RaceManager.State.FINISHED, RaceManager.State.RESULTS:
+			target = 0.6
+	if _manager.state == RaceManager.State.RACING and _player.sim.distance < 30.0:
+		target = 1.0
+	if _player.has_finished() and _manager.race_time - _player.finish_time < 3.0:
+		target = 1.0
+	CrowdMood.set_level(move_toward(CrowdMood.excitement, target, delta * 1.5))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -89,6 +108,8 @@ func _on_results(ranking: Array[Racer]) -> void:
 	var prize: int = RaceRewards.prize(_manager.config, _player, won)
 	SaveManager.add_money(prize)
 	_hud.show_results(ranking, is_record, prize)
+	if ranking[0].is_valid():
+		_views[0 if ranking[0] == _player else 1].celebrate()
 
 
 func _rival_look(catalog: CustomizationCatalog, seed_value: int) -> MotoLook:
