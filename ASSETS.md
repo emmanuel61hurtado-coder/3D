@@ -38,3 +38,6 @@ Descartados por coste (60k–950k triángulos por instancia, inviables en masa o
 Son mallas únicas (~19k triángulos) generadas con IA: `ModelRig` separa en tiempo de carga neumático+llanta de cada rueda y orienta el modelo. Limitaciones: texturas algo difusas en primer plano; sin piloto.
 
 Pendiente: **Sport Motorcycle (tevy.dev, CC0, 3 LOD y piezas separadas)** — usa compresión EXT_meshopt_compression que Godot no importa; requiere convertirlo con gltf-transform (`npx @gltf-transform/cli dequantize` + descompresión) antes de integrarlo.
+
+## Menú principal
+- `assets/ui/menu_background.png`: fondo del pack del usuario `DRAG_RACING_3D_Menu_Godot4.zip` (imagen generada aportada por el usuario).
