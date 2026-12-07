@@ -4,10 +4,10 @@
 
 [resource]
 script = ExtResource("1")
-display_name = "Templado · asfalto preparado"
+display_name = "Día · templado"
 air_temp_c = 25.0
 humidity_pct = 45.0
-pressure_hpa = 1013.25
 track_temp_c = 38.0
 surface_name = "Asfalto preparado"
 surface_grip = 1.08
+sky_path = "res://assets/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr"\nsky_energy = 1.0\nsun_elevation_deg = 52.0\nsun_azimuth_deg = -35.0\nsun_color = Color(1, 0.96, 0.9, 1)\nsun_energy = 1.3\nfog_density = 0.0008\nexposure = 1.0

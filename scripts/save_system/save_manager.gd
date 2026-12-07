@@ -13,6 +13,7 @@ var looks: Dictionary = {}            ## categoría -> MotoLook serializado
 var money: int = START_MONEY
 var inventory: Array = []             ## ids de piezas poseídas
 var installed: Dictionary = {}        ## categoría de moto -> {ranura: id}
+var settings: Dictionary = {}         ## opciones del jugador (calidad gráfica, cámara...)
 
 
 func _ready() -> void:
@@ -34,6 +35,7 @@ func _load_from(path: String) -> bool:
 	money = maxi(int(data.get("money", START_MONEY)), 0)
 	inventory = data.get("inventory", []) if data.get("inventory", []) is Array else []
 	installed = _dict(data, "installed")
+	settings = _dict(data, "settings")
 	return true
 
 
@@ -66,7 +68,7 @@ func set_look(category: StringName, look: MotoLook) -> void:
 
 func save() -> void:
 	var text: String = JSON.stringify({"version": FORMAT_VERSION, "best_et": best_et, "selected_moto": selected_moto,
-		"looks": looks, "money": money, "inventory": inventory, "installed": installed})
+		"looks": looks, "money": money, "inventory": inventory, "installed": installed, "settings": settings})
 	var tmp: String = save_path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:

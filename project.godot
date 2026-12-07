@@ -10,6 +10,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 GameSettings="*res://scripts/core/game_settings.gd"
 SaveManager="*res://scripts/save_system/save_manager.gd"
+Graphics="*res://scripts/core/graphics.gd"
 
 [display]
 

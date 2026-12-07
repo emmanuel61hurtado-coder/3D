@@ -62,6 +62,8 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 		var tire := TorusMesh.new()
 		tire.inner_radius = r - TIRE_WIDTH * 0.55
 		tire.outer_radius = r
+		tire.rings = 40
+		tire.ring_segments = 14
 		_part(wheel, tire, dark, Vector3.ZERO, Vector3(0, 0, 90))
 		_part(wheel, _cyl(r - TIRE_WIDTH * 0.5, 0.04), _rim, Vector3.ZERO, Vector3(0, 0, 90))
 		_part(wheel, _cyl(0.045, 0.14), metal, Vector3.ZERO, Vector3(0, 0, 90))
@@ -241,6 +243,8 @@ func _cyl(radius: float, height: float) -> CylinderMesh:
 	m.top_radius = radius
 	m.bottom_radius = radius
 	m.height = height
+	m.radial_segments = 20
+	m.rings = 1
 	return m
 
 
@@ -248,6 +252,8 @@ func _sphere(radius: float) -> SphereMesh:
 	var m := SphereMesh.new()
 	m.radius = radius
 	m.height = radius * 2.0
+	m.radial_segments = 20
+	m.rings = 10
 	return m
 
 
@@ -255,4 +261,6 @@ func _capsule(radius: float, height: float) -> CapsuleMesh:
 	var m := CapsuleMesh.new()
 	m.radius = radius
 	m.height = maxf(height, radius * 2.0)
+	m.radial_segments = 14
+	m.rings = 4
 	return m

@@ -6,6 +6,10 @@ const REFERENCE_DENSITY: float = 1.184   ## kg/m³ a 25 °C, 1013,25 hPa, aire s
 const DRY_AIR_R: float = 287.058
 const VAPOR_R: float = 461.495
 const KELVIN: float = 273.15
+const WET_GRIP: float = 0.62                ## agarre relativo sobre asfalto completamente mojado
+
+enum TimeOfDay { DAY, SUNSET, NIGHT }
+enum Weather { CLEAR, OVERCAST, RAIN, FOG }
 
 @export var display_name: String = ""
 @export var air_temp_c: float = 25.0
@@ -14,6 +18,19 @@ const KELVIN: float = 273.15
 @export var track_temp_c: float = 25.0
 @export var surface_name: String = ""
 @export var surface_grip: float = 1.0      ## multiplicador del coeficiente del neumático
+@export_range(0.0, 1.0) var wetness: float = 0.0
+@export_group("Ambientación")
+@export var time_of_day: TimeOfDay = TimeOfDay.DAY
+@export var weather: Weather = Weather.CLEAR
+@export_file("*.hdr", "*.exr") var sky_path: String = ""
+@export var sky_energy: float = 1.0
+@export var sun_elevation_deg: float = 45.0
+@export var sun_azimuth_deg: float = -40.0
+@export var sun_color: Color = Color.WHITE
+@export var sun_energy: float = 1.0
+@export var fog_density: float = 0.0           ## niebla de distancia
+@export var volumetric_density: float = 0.0
+@export var exposure: float = 1.0
 
 
 ## Densidad de aire húmedo (ecuación de gas ideal con presión de vapor de Tetens).
@@ -33,4 +50,4 @@ func power_factor() -> float:
 ## Agarre según la ventana de temperatura del neumático.
 func grip_factor(moto: MotoData) -> float:
 	var deviation: float = (track_temp_c - moto.tire_optimal_temp_c) / moto.tire_temp_window_c
-	return surface_grip * clampf(1.0 - 0.15 * deviation * deviation, 0.7, 1.0)
+	return surface_grip * clampf(1.0 - 0.15 * deviation * deviation, 0.7, 1.0) * lerpf(1.0, WET_GRIP, wetness)

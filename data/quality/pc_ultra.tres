@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QualityProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quality_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "PC · Ultra"
+taa = true
+msaa = 2
+shadow_atlas_size = 8192
+shadow_distance_m = 180.0
+soft_shadows = true
+ssao = true
+ssil = true
+sdfgi = true
+ssr = true
+volumetric_fog = true
+mesh_lod_threshold = 0.5
+particle_ratio = 1.0
+scenery_density = 1.3
+night_light_shadows = true
+anisotropic_filter = 16

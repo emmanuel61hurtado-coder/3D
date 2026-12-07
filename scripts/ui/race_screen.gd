@@ -25,7 +25,7 @@ func _ready() -> void:
 	var moto: MotoData = GameSettings.selected_moto()
 	var player_moto: MotoData = Workshop.new(SaveManager).effective(moto)
 	var catalog: CustomizationCatalog = GameSettings.catalog()
-	TrackBuilder.build(self, config)
+	TrackBuilder.build(self, config, track)
 	_tree = StartTreeView.new()
 	_tree.build(config.amber_count)
 	_tree.position.z = -TREE_DISTANCE

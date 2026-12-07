@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QualityProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quality_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "PC · Medio"
+msaa = 1
+fxaa = false
+shadow_atlas_size = 2048
+shadow_distance_m = 80.0
+ssao = true
+mesh_lod_threshold = 2.0
+particle_ratio = 0.7
+scenery_density = 0.8
+anisotropic_filter = 4

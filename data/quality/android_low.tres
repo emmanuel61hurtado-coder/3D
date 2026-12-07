@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QualityProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quality_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Android · Bajo"
+for_mobile = true
+render_scale = 0.6
+shadow_atlas_size = 1024
+shadow_distance_m = 35.0
+glow = false
+mesh_lod_threshold = 6.0
+particle_ratio = 0.25
+scenery_density = 0.35
+anisotropic_filter = 2
