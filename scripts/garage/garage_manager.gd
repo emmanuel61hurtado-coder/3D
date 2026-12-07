@@ -29,6 +29,12 @@ func cycle_moto(step: int) -> void:
 	changed.emit()
 
 
+func select(i: int) -> void:
+	if i == index:
+		return
+	cycle_moto(i - index)
+
+
 func set_option(option: StringName, value: int) -> void:
 	look.set(option, value)
 	changed.emit()

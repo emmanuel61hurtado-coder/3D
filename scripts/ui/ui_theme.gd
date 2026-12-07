@@ -53,3 +53,21 @@ static func button(text: String, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(320, 56)
 	b.pressed.connect(action)
 	return b
+
+
+## Placa inclinada estilo carreras (menú y garaje).
+static func plate(fill: Color, edge: Color) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = fill
+	st.border_color = edge
+	st.set_border_width_all(1)
+	st.border_width_left = 6
+	st.skew = Vector2(0.28, 0.0)
+	st.corner_radius_top_right = 4
+	st.corner_radius_bottom_left = 4
+	st.shadow_color = Color(0, 0, 0, 0.5)
+	st.shadow_size = 6
+	st.shadow_offset = Vector2(4, 4)
+	st.content_margin_left = 20
+	st.content_margin_right = 20
+	return st

@@ -41,3 +41,4 @@ Pendiente: **Sport Motorcycle (tevy.dev, CC0, 3 LOD y piezas separadas)** — us
 
 ## Menú principal
 - `assets/ui/menu_background.png`: fondo del pack del usuario `DRAG_RACING_3D_Menu_Godot4.zip` (imagen generada aportada por el usuario).
+- Garaje: texturas `concrete_pavement`, `corrugated_iron`, `metal_plate` y modelos `old_tyre`, `barrel_03` de Poly Haven (CC0), ya listados arriba.

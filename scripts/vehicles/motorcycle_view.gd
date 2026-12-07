@@ -220,6 +220,12 @@ func update_from(sim: MotoSimulation, start_z: float, delta: float, input: Drive
 	(_shift_lamp.material_override as StandardMaterial3D).emission_enabled = sim.engine.rpm >= _moto.auto_shift_rpm
 
 
+## Oculta el piloto (exhibición en el garaje).
+func set_rider_visible(v: bool) -> void:
+	if _rider:
+		_rider.visible = v
+
+
 func celebrate() -> void:
 	_rider.celebrate()
 
