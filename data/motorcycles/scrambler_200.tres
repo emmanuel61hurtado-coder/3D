@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.45, 0.88), 0.0, 0.0, 0, 0, Vector2(0.7, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.82), 0.0, 0.0, 0, 0]
+point_count = 4
+
+; Ficha basada en datos públicos de motos reales de su clase (cilindrada, diámetro×carrera, relaciones,
+; primaria, piñón/corona, cadena, masa). Nombre ficticio. Masa = moto en orden de marcha + 75 kg de piloto.
+[resource]
+script = ExtResource("1")
+display_name = "Pista 200 Scrambler"
+category = &"scrambler_200"
+body_style = 4
+induction = 0
+bore_mm = 66
+stroke_mm = 58.2
+cylinders = 1
+compression_ratio = 9.5
+primary_ratio = 3.3
+front_sprocket = 15
+rear_sprocket = 45
+chain = "428"
+price = 2900
+displacement_cc = 199
+engine_layout = "Monocilíndrico 4T, SOHC 2 válvulas"
+fuel_system = "Carburador 26 mm"
+cooling = "Aire"
+suspension = "Según clase"
+tires = "Mixto 100/90-18 · 120/80-17"
+mass_kg = 215.0
+wheelbase_m = 1.36
+cg_height_m = 0.6
+cg_to_rear_m = 0.626
+wheel_radius_m = 0.31
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 16.0
+idle_rpm = 1400.0
+max_rpm = 9500.0
+rev_limit_rpm = 9000.0
+engine_friction_nm_per_krpm = 0.14
+throttle_response_per_s = 9.0
+limiter_hysteresis_rpm = 150.0
+rpm_rise_rate = 17100.0
+rpm_fall_rate = 8550.0
+start_temp_c = 80.0
+max_temp_c = 112.0
+heat_rate_c_per_s = 1.2
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.9
+gear_ratios = PackedFloat32Array(3.0, 1.9, 1.4, 1.1, 0.9)
+final_drive = 9.9
+drivetrain_efficiency = 0.9
+shift_time_s = 0.2
+clutch_engage_rpm = 5225.0
+clutch_capacity_nm = 33.6
+flywheel_boost = 0.45
+auto_shift_rpm = 8700.0
+tire_grip_coef = 0.97
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.6
+drag_coef_area = 0.58
+rolling_resistance = 0.02
+brake_decel_mps2 = 8.8
+sound_cylinders = 1
+engine_stroke = 4
+sound_gain_db = -7.0

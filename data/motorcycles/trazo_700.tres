@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(0.5, 0.85), 0.0, 0.0, 0, 0, Vector2(0.78, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.85), 0.0, 0.0, 0, 0]
+point_count = 4
+
+; Ficha basada en datos públicos de motos reales de su clase (cilindrada, diámetro×carrera, relaciones,
+; primaria, piñón/corona, cadena, masa). Nombre ficticio. Masa = moto en orden de marcha + 75 kg de piloto.
+[resource]
+script = ExtResource("1")
+display_name = "Trazo 700 Adventure"
+category = &"trazo_700"
+body_style = 8
+induction = 1
+bore_mm = 80
+stroke_mm = 68.6
+cylinders = 2
+compression_ratio = 11.5
+primary_ratio = 1.875
+front_sprocket = 15
+rear_sprocket = 46
+chain = "520"
+price = 10900
+displacement_cc = 689
+engine_layout = "Bicilíndrico en línea 4T, cigüeñal a 270°"
+fuel_system = "Inyección electrónica"
+cooling = "Líquida"
+suspension = "Según clase"
+tires = "Trail 90/90-21 · 150/70-18"
+mass_kg = 280.0
+wheelbase_m = 1.6
+cg_height_m = 0.56
+cg_to_rear_m = 0.736
+wheel_radius_m = 0.33
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 68.0
+idle_rpm = 1300.0
+max_rpm = 10000.0
+rev_limit_rpm = 9500.0
+engine_friction_nm_per_krpm = 0.3
+throttle_response_per_s = 9.0
+limiter_hysteresis_rpm = 150.0
+rpm_rise_rate = 18000.0
+rpm_fall_rate = 9000.0
+start_temp_c = 80.0
+max_temp_c = 112.0
+heat_rate_c_per_s = 1.2
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.9
+gear_ratios = PackedFloat32Array(2.846, 2.125, 1.632, 1.3, 1.091, 0.964)
+final_drive = 5.75
+drivetrain_efficiency = 0.9
+shift_time_s = 0.2
+clutch_engage_rpm = 5500.0
+clutch_capacity_nm = 142.8
+flywheel_boost = 0.35
+auto_shift_rpm = 9200.0
+tire_grip_coef = 1.02
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.35
+drag_coef_area = 0.65
+rolling_resistance = 0.02
+brake_decel_mps2 = 8.8
+sound_cylinders = 2
+engine_stroke = 4
+sound_gain_db = -5.0

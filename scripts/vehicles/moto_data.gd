@@ -15,6 +15,20 @@ extends Resource
 @export var cooling: String = ""
 @export var suspension: String = ""
 @export var tires: String = ""
+@export_group("Mecánica real")
+enum BodyStyle { NAKED, SPORT, MOTARD, CRUISER, SCRAMBLER, CUB, MX, CAFE, ADVENTURE, GP2T }
+enum Induction { CARBURETOR, INJECTION }
+@export var body_style: BodyStyle = BodyStyle.NAKED
+@export var induction: Induction = Induction.INJECTION
+@export var bore_mm: float = 0.0
+@export var stroke_mm: float = 0.0
+@export var cylinders: int = 1
+@export var compression_ratio: float = 0.0
+@export var primary_ratio: float = 0.0       ## reducción primaria (cigüeñal → embrague)
+@export var front_sprocket: int = 0          ## piñón (dientes)
+@export var rear_sprocket: int = 0           ## corona (dientes)
+@export var chain: String = ""               ## paso de cadena (428, 520, 525, 530) o «Correa»
+@export var price: int = 0
 @export_group("Masa y geometría")
 @export var mass_kg: float = 0.0           ## moto + piloto
 @export var wheelbase_m: float = 0.0
@@ -39,7 +53,7 @@ extends Resource
 @export var overheat_torque_factor: float = 1.0
 @export_group("Transmisión")
 @export var gear_ratios: PackedFloat32Array = PackedFloat32Array()
-@export var final_drive: float = 0.0
+@export var final_drive: float = 0.0            ## total = primaria × corona / piñón
 @export var drivetrain_efficiency: float = 0.0
 @export var shift_time_s: float = 0.0
 @export var clutch_engage_rpm: float = 0.0

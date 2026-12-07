@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.45, 0.88), 0.0, 0.0, 0, 0, Vector2(0.7, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.82), 0.0, 0.0, 0, 0]
+point_count = 4
+
+; Ficha basada en datos públicos de motos reales de su clase (cilindrada, diámetro×carrera, relaciones,
+; primaria, piñón/corona, cadena, masa). Nombre ficticio. Masa = moto en orden de marcha + 75 kg de piloto.
+[resource]
+script = ExtResource("1")
+display_name = "Clásica 350"
+category = &"clasica_350"
+body_style = 7
+induction = 1
+bore_mm = 72
+stroke_mm = 85.8
+cylinders = 1
+compression_ratio = 9.5
+primary_ratio = 2.31
+front_sprocket = 15
+rear_sprocket = 38
+chain = "520"
+price = 4800
+displacement_cc = 349
+engine_layout = "Monocilíndrico 4T, SOHC 2 válvulas, carrera larga"
+fuel_system = "Inyección electrónica"
+cooling = "Aire/aceite"
+suspension = "Según clase"
+tires = "Calle 100/90-19 · 120/80-18"
+mass_kg = 270.0
+wheelbase_m = 1.39
+cg_height_m = 0.6
+cg_to_rear_m = 0.639
+wheel_radius_m = 0.32
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 27.0
+idle_rpm = 1000.0
+max_rpm = 6800.0
+rev_limit_rpm = 6500.0
+engine_friction_nm_per_krpm = 0.2
+throttle_response_per_s = 9.0
+limiter_hysteresis_rpm = 150.0
+rpm_rise_rate = 12240.0
+rpm_fall_rate = 6120.0
+start_temp_c = 80.0
+max_temp_c = 112.0
+heat_rate_c_per_s = 1.2
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.9
+gear_ratios = PackedFloat32Array(2.615, 1.706, 1.3, 1.059, 0.9)
+final_drive = 5.852
+drivetrain_efficiency = 0.9
+shift_time_s = 0.2
+clutch_engage_rpm = 3740.0
+clutch_capacity_nm = 56.7
+flywheel_boost = 0.45
+auto_shift_rpm = 6200.0
+tire_grip_coef = 0.98
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.6
+drag_coef_area = 0.6
+rolling_resistance = 0.016
+brake_decel_mps2 = 8.8
+sound_cylinders = 1
+engine_stroke = 4
+sound_gain_db = -5.0

@@ -1,7 +1,27 @@
 extends Node
 ## Opciones elegidas por el jugador (estado global real) y enlaces de mando.
 
-const MOTO_PATHS: PackedStringArray = ["res://data/motorcycles/street_125.tres", "res://data/motorcycles/sport_300.tres"]
+const MOTO_PATHS: PackedStringArray = [
+	"res://data/motorcycles/street_125.tres",
+	"res://data/motorcycles/sport_300.tres",
+	"res://data/motorcycles/cub_110.tres",
+	"res://data/motorcycles/raptor_125.tres",
+	"res://data/motorcycles/mx_125.tres",
+	"res://data/motorcycles/duo_150.tres",
+	"res://data/motorcycles/scrambler_200.tres",
+	"res://data/motorcycles/latigo_150.tres",
+	"res://data/motorcycles/nervio_250.tres",
+	"res://data/motorcycles/garra_450.tres",
+	"res://data/motorcycles/sport_400.tres",
+	"res://data/motorcycles/cafe_500.tres",
+	"res://data/motorcycles/clasica_350.tres",
+	"res://data/motorcycles/trazo_700.tres",
+	"res://data/motorcycles/tridente_900.tres",
+	"res://data/motorcycles/super_600.tres",
+	"res://data/motorcycles/hiper_1000.tres",
+	"res://data/motorcycles/rayo_250.tres",
+	"res://data/motorcycles/crucero_1200.tres",
+	"res://data/motorcycles/halcon_1300.tres"]
 const CATALOG_PATH: String = "res://data/customization/catalog.tres"
 const RACE_PATHS: PackedStringArray = ["res://data/races/eighth_mile.tres", "res://data/races/quarter_mile.tres"]
 const DRIVING_MODES: PackedStringArray = ["professional", "intermediate", "simplified"]
