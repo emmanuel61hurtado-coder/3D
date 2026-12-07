@@ -69,14 +69,18 @@ func _build_ui(moto: MotoData) -> void:
 	menu.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	body.add_child(menu)
 	var items := VBoxContainer.new()
-	items.add_theme_constant_override("separation", 10)
+	items.add_theme_constant_override("separation", 14)
 	menu.add_child(items)
 	items.add_child(UITheme.label("MENÚ PRINCIPAL", 15, MUTED))
-	var start := _menu_button(tr("MENU_QUICK"), true, func() -> void: get_tree().change_scene_to_file(RACE_SCENE))
+	var track: TrackConditions = GameSettings.track()
+	var start := _menu_button(1, tr("MENU_QUICK"), track.display_name, true,
+		func() -> void: get_tree().change_scene_to_file(RACE_SCENE))
 	items.add_child(start)
-	items.add_child(_menu_button(tr("GARAGE"), false, func() -> void: get_tree().change_scene_to_file(GARAGE_SCENE)))
-	items.add_child(_menu_button(tr("WORKSHOP"), false, func() -> void: get_tree().change_scene_to_file(WORKSHOP_SCENE)))
-	items.add_child(_menu_button(tr("MENU_QUIT"), false, func() -> void: get_tree().quit()))
+	items.add_child(_menu_button(2, tr("GARAGE"), moto.display_name, false,
+		func() -> void: get_tree().change_scene_to_file(GARAGE_SCENE)))
+	items.add_child(_menu_button(3, tr("WORKSHOP"), "Piezas y mejoras", false,
+		func() -> void: get_tree().change_scene_to_file(WORKSHOP_SCENE)))
+	items.add_child(_menu_button(4, tr("MENU_QUIT"), "Cerrar el juego", false, func() -> void: get_tree().quit()))
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(gap)
@@ -167,20 +171,82 @@ func _stat(title: String, value: String) -> PanelContainer:
 	return p
 
 
-func _menu_button(text: String, highlighted: bool, action: Callable) -> Button:
-	var b := UITheme.button("%s   ›" % text, action)
-	b.custom_minimum_size = Vector2(350, 56)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var normal := UITheme.box(RED_DARK if highlighted else Color(0.12, 0.13, 0.16, 0.94),
-		RED if highlighted else Color(0.42, 0.45, 0.51, 0.8))
-	var hover := UITheme.box(Color(0.28, 0.035, 0.055, 0.98), RED)
-	for st in [normal, hover]:
-		st.set_corner_radius_all(8)
-		st.set_border_width_all(2)
+## Botón de carreras: placa inclinada (skew) con franja roja, número de posición, subtítulo
+## y una barra de «velocidad» que se llena al pasar el ratón o al enfocarlo con teclado/mando.
+func _menu_button(index: int, text: String, hint: String, highlighted: bool, action: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(380, 66)
+	b.pressed.connect(action)
+	var fill: Color = Color(0.45, 0.03, 0.06, 0.92) if highlighted else Color(0.07, 0.08, 0.1, 0.9)
+	var normal := _plate(fill, RED if highlighted else Color(0.5, 0.52, 0.58, 0.6))
+	var hover := _plate(Color(0.62, 0.04, 0.08, 0.96), RED.lightened(0.3))
 	b.add_theme_stylebox_override("normal", normal)
 	b.add_theme_stylebox_override("hover", hover)
 	b.add_theme_stylebox_override("focus", hover)
+	b.add_theme_stylebox_override("pressed", _plate(Color(0.85, 0.08, 0.12), Color.WHITE))
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 26
+	row.add_theme_constant_override("separation", 16)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(row)
+	var num := UITheme.label("%02d" % index, 26, RED if not highlighted else UITheme.WHITE)
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(num)
+	var words := VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", -4)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	words.add_child(UITheme.label(text, 24, UITheme.WHITE))
+	words.add_child(UITheme.label(hint, 13, MUTED))
+	var arrow := UITheme.label("»", 30, UITheme.WHITE)
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	arrow.custom_minimum_size.x = 40
+	row.add_child(arrow)
+	for c in [num, words, arrow]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for l in words.get_children():
+		(l as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Barra de velocidad inferior.
+	var bar := ColorRect.new()
+	bar.color = UITheme.ORANGE
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.anchor_right = 1.0
+	bar.offset_top = -4
+	bar.offset_left = 18
+	bar.offset_right = -18
+	bar.scale.x = 0.0
+	b.add_child(bar)
+	var on := func() -> void:
+		create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT).tween_property(bar, "scale:x", 1.0, 0.25)
+		create_tween().tween_property(arrow, "position:x", arrow.position.x + 8.0, 0.15)
+	var off := func() -> void:
+		if b.has_focus() or b.is_hovered():
+			return
+		create_tween().tween_property(bar, "scale:x", 0.0, 0.2)
+	b.mouse_entered.connect(on)
+	b.focus_entered.connect(on)
+	b.mouse_exited.connect(off)
+	b.focus_exited.connect(off)
 	return b
+
+
+func _plate(fill: Color, edge: Color) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = fill
+	st.border_color = edge
+	st.set_border_width_all(1)
+	st.border_width_left = 6
+	st.skew = Vector2(0.28, 0.0)
+	st.corner_radius_top_right = 4
+	st.corner_radius_bottom_left = 4
+	st.shadow_color = Color(0, 0, 0, 0.5)
+	st.shadow_size = 6
+	st.shadow_offset = Vector2(4, 4)
+	return st
 
 
 func _option(parent: Control, title: String, items: Array, selected: int, on_select: Callable) -> HBoxContainer:
