@@ -42,6 +42,7 @@ func _build_ui(moto: MotoData) -> void:
 	box.add_child(UITheme.label(tr("MENU_TITLE"), 64, UITheme.WHITE))
 	box.add_child(UITheme.label(tr("MENU_SUB"), 28, UITheme.RED))
 	box.add_child(UITheme.label(moto.display_name, 22, UITheme.ORANGE))
+	box.add_child(UITheme.label("%s: $%d" % [tr("MONEY"), SaveManager.money], 20, UITheme.WHITE))
 	var best: float = SaveManager.get_best(moto.category)
 	box.add_child(UITheme.label("%s: %s" % [tr("RECORD"), "%.3f s" % best if best > 0.0 else tr("NO_RECORD")], 20, UITheme.STEEL.lightened(0.5)))
 	var modes: Array = []

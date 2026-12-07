@@ -49,3 +49,44 @@ OFF,Desactivado
 WHEELSPIN,PATINA
 WHEELIE,WHEELIE
 CLUTCH,EMBRAGUE
+CAT_ENGINE,Motor
+CAT_INTAKE,Alimentación
+CAT_EXHAUST,Escape
+CAT_ELECTRONICS,Electrónica
+CAT_TRANSMISSION,Transmisión
+CAT_SUSPENSION,Suspensión
+CAT_TIRES,Neumáticos y llantas
+CAT_BRAKES,Frenos
+CAT_AERO,Aerodinámica
+FX_TORQUE,Par
+FX_GRIP,Agarre
+FX_DRAG,Arrastre
+FX_SHIFT,Tiempo de cambio
+FX_FINAL,Relación final
+FX_FRICTION,Pérdidas internas
+FX_THROTTLE,Respuesta del acelerador
+FX_CLUTCH,Capacidad del embrague
+FX_BRAKE,Frenada
+FX_REV,Limitador
+FX_MASS,Peso
+FX_TIRE_TEMP,Temperatura óptima del neumático
+WORKSHOP,TALLER
+MONEY,Dinero
+BUY,Comprar
+SELL,Vender
+INSTALL,Instalar
+UNINSTALL,Quitar
+INSTALLED,Instalada
+OWNED,En inventario
+COMPARE,Comparar
+CMP_TITLE,Antes → Después
+CMP_ET,Tiempo 402 m
+CMP_TRAP,Velocidad final
+CMP_TOP,Velocidad máxima
+CMP_MASS,Peso
+QUALITY_1,Calle
+QUALITY_2,Deportiva
+QUALITY_3,Competición
+INCOMPATIBLE,Incompatible
+BACK,VOLVER
+PRIZE,Premio

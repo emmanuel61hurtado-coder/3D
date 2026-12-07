@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brakes_race"
+display_name = "Pinzas radiales y discos flotantes"
+category = 7
+slot = &"brakes"
+quality = 2
+price = 400
+brake_mult = 1.2
+mass_add_kg = -1.0

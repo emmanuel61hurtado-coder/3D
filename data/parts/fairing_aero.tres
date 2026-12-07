@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fairing_aero"
+display_name = "Carenado aerodinámico"
+category = 8
+slot = &"aero"
+quality = 2
+price = 550
+drag_mult = 0.92
+mass_add_kg = 1.5

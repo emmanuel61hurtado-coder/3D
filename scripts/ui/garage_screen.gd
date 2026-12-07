@@ -2,6 +2,7 @@ extends Node3D
 ## Garaje 3D: cámara orbital, selección de moto y personalización visual con vista inmediata.
 
 const MENU_SCENE: String = "res://scenes/menus/main_menu.tscn"
+const WORKSHOP_SCENE: String = "res://scenes/workshop/workshop.tscn"
 const RACE_SCENE: String = "res://scenes/races/race.tscn"
 const RIDER_SUIT: Color = Color("1a1a1a")
 const SWATCH_SIZE: Vector2 = Vector2(44, 44)
@@ -33,10 +34,12 @@ func _refresh() -> void:
 		_view.build(moto, _garage.look, _garage.catalog, RIDER_SUIT)
 		_view.position.z = -moto.wheelbase_m * 0.5
 		_name_label.text = moto.display_name
-		var est: Dictionary = QuarterMileEstimator.estimate(moto)
+		var tuned: MotoData = Workshop.new(SaveManager).effective(moto)
+		var est: Dictionary = QuarterMileEstimator.estimate(tuned, GameSettings.track())
 		var best: float = SaveManager.get_best(moto.category)
-		_stats_label.text = "%s: %.0f Nm · %.0f kg · %d %s\n%s: %.2f s · %d km/h\n%s: %s" % [
-			tr("STAT_POWER"), moto.peak_torque_nm, moto.mass_kg, moto.gear_ratios.size(), tr("STAT_GEARS"),
+		_stats_label.text = "%d cc · %s · %s\n%s: %.1f Nm · %.0f kg · %d %s\n%s: %.2f s · %d km/h\n%s: %s" % [
+			moto.displacement_cc, moto.engine_layout, moto.cooling,
+			tr("STAT_POWER"), tuned.peak_torque_nm, tuned.mass_kg, moto.gear_ratios.size(), tr("STAT_GEARS"),
 			tr("STAT_EST"), est["et"], roundi(est["trap"] * KMH),
 			tr("RECORD"), "%.3f s" % best if best > 0.0 else tr("NO_RECORD")]
 		_rebuild_options()
@@ -67,6 +70,7 @@ func _build_ui() -> void:
 	_option_rows = VBoxContainer.new()
 	box.add_child(_option_rows)
 	box.add_child(UITheme.label(tr("GARAGE_HINT"), 16, UITheme.STEEL.lightened(0.4)))
+	box.add_child(UITheme.button(tr("WORKSHOP"), func() -> void: _leave(WORKSHOP_SCENE)))
 	box.add_child(UITheme.button(tr("MENU_QUICK"), func() -> void: _leave(RACE_SCENE)))
 	box.add_child(UITheme.button(tr("MENU"), func() -> void: _leave(MENU_SCENE)))
 

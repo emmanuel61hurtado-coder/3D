@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tires_sport"
+display_name = "Neumáticos deportivos"
+category = 6
+slot = &"tires"
+quality = 2
+price = 380
+grip_mult = 1.07

@@ -171,7 +171,7 @@ func flash_false_start() -> void:
 	_flash(tr("FALSE_START"), UITheme.RED)
 
 
-func show_results(ranking: Array[Racer], is_record: bool) -> void:
+func show_results(ranking: Array[Racer], is_record: bool, prize: int) -> void:
 	var won: bool = ranking[0] == _player and _player.is_valid()
 	var grid := GridContainer.new()
 	grid.columns = 7
@@ -189,6 +189,7 @@ func show_results(ranking: Array[Racer], is_record: bool) -> void:
 		var status: String = tr("DQ") if racer.false_start else ("" if racer.has_finished() else tr("DNF"))
 		grid.add_child(UITheme.label(status, 22, UITheme.RED))
 	var title: String = tr("RES_WIN") if won else tr("RES_LOSE")
+	title += "   %s: $%d" % [tr("PRIZE"), prize]
 	if is_record:
 		title += "   " + tr("RES_NEW_RECORD")
 	_results_panel = _menu_panel(_pause_panel.get_parent(), title, [[tr("RETRY"), retry_requested.emit], [tr("MENU"), menu_requested.emit]], grid)

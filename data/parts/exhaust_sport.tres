@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"exhaust_sport"
+display_name = "Escape deportivo"
+category = 2
+slot = &"exhaust"
+quality = 1
+price = 450
+torque_mult = 1.04
+mass_add_kg = -2.0

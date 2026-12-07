@@ -23,6 +23,7 @@ func _ready() -> void:
 	var track: TrackConditions = GameSettings.track()
 	var assists: AssistSettings = GameSettings.assists()
 	var moto: MotoData = GameSettings.selected_moto()
+	var player_moto: MotoData = Workshop.new(SaveManager).effective(moto)
 	var catalog: CustomizationCatalog = GameSettings.catalog()
 	TrackBuilder.build(self, config)
 	_tree = StartTreeView.new()
@@ -33,7 +34,7 @@ func _ready() -> void:
 	var player_driver := PlayerDriver.new(assists)
 	var profile: AIProfile = GameSettings.opponent_profile()
 	var seed_value: int = Time.get_ticks_usec()
-	_player = Racer.new(tr("YOU"), true, moto, player_driver, config, track, assists)
+	_player = Racer.new(tr("YOU"), true, player_moto, player_driver, config, track, assists)
 	_rival = Racer.new(profile.display_name, false, moto, OpponentAI.new(profile, seed_value), config, track)
 	_manager = RaceManager.new()
 	add_child(_manager)
@@ -84,7 +85,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_results(ranking: Array[Racer]) -> void:
 	var is_record: bool = _player.is_valid() and SaveManager.submit_et(_player.sim.data.category, _player.elapsed_time)
-	_hud.show_results(ranking, is_record)
+	var won: bool = ranking[0] == _player and _player.is_valid()
+	var prize: int = RaceRewards.prize(_manager.config, _player, won)
+	SaveManager.add_money(prize)
+	_hud.show_results(ranking, is_record, prize)
 
 
 func _rival_look(catalog: CustomizationCatalog, seed_value: int) -> MotoLook:

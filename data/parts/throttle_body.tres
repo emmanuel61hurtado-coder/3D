@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"throttle_body"
+display_name = "Cuerpo de aceleración ampliado"
+category = 1
+slot = &"throttle_body"
+quality = 2
+price = 650
+torque_mult = 1.05
+throttle_response_mult = 1.3

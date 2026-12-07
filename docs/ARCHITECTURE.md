@@ -20,6 +20,8 @@
 | scripts/camera | Primera/tercera persona con mezcla continua, cámara orbital |
 | scripts/environments | Construcción procedural de pistas |
 | scripts/audio | Motor sintetizado por RPM/cilindros (recurso propio) |
+| scripts/tuning | Piezas, aplicación de modificadores, inventario e instalación |
+| scripts/economy | Premios |
 | scripts/save_system | JSON versionado en user:// con migración |
 | scripts/ui | Pantallas; conectan con sistemas reales, sin botones decorativos |
 
@@ -33,9 +35,9 @@
 ## Plan por fases (estado)
 1. Arquitectura y configuración — **hecho** (estructura reorganizada)
 2. Primera motocicleta — **hecho** (modelo provisional)
-3. Física y controles — **en curso**: entorno (densidad del aire, temperatura de pista, superficie), embrague manual, 3 modos de conducción y asistencias
-4. Primera carrera — **hecho** (402 m); falta 201 m y distancia personalizada
+3. Física y controles — **hecho**: entorno, embrague manual, 3 modos, TC/anti-wheelie
+4. Primera carrera — **hecho** (201 m, 402 m, personalizada)
 5. IA rival — **hecho** (3 perfiles)
 6. Garaje — **hecho** (básico)
-7. Taller y piezas — pendiente (necesario para el vertical slice)
+7. Taller y piezas — **hecho** (`scripts/tuning`: PartData, UpgradeManager, Workshop)
 8. Banco dinamométrico · 9. Tienda y economía · 10. Progresión · 11. Catálogo · 12. Escenarios · 13. Audio · 14. Interfaz · 15. Optimización · 16. QA
