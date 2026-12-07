@@ -291,7 +291,7 @@ func _show_compare(part: PartData) -> void:
 func _build_tune() -> void:
 	for c in _tune_box.get_children():
 		c.queue_free()
-	var tune: Dictionary = GearTune.get_tune(_moto)
+	var tune: Dictionary = GearTune.get_tune(_moto, SaveManager)
 	var tuned: MotoData = _shop.effective(_moto)
 	_dyno.show_motos(_moto, tuned)
 	var head := "%s · %d cc · %s · cadena %s · primaria %.3f" % [_moto.display_name, tuned.displacement_cc,
@@ -328,7 +328,7 @@ func _build_tune() -> void:
 	_tune_box.add_child(UITheme.label("Estimación 402 m: %.3f s · %d km/h  ·  par máx %.1f Nm · %d CV" % [est["et"],
 		roundi(est["trap"] * KMH), tuned.peak_torque_nm, roundi(_peak_hp(tuned))], 16, UITheme.WHITE))
 	_tune_box.add_child(_action("De serie", true, func() -> void:
-		GearTune.reset(_moto)
+		GearTune.reset(_moto, SaveManager)
 		_refresh()))
 
 
@@ -353,14 +353,14 @@ func _spin(title: String, value: float, lo: float, hi: float, step: float, on_ch
 
 
 func _set_tune(key: String, value: int) -> void:
-	var t: Dictionary = GearTune.get_tune(_moto)
+	var t: Dictionary = GearTune.get_tune(_moto, SaveManager)
 	t[key] = value
-	GearTune.set_tune(_moto, t)
+	GearTune.set_tune(_moto, t, SaveManager)
 	_refresh.call_deferred()
 
 
 func _set_gear(i: int, value: float) -> void:
-	var t: Dictionary = GearTune.get_tune(_moto)
+	var t: Dictionary = GearTune.get_tune(_moto, SaveManager)
 	t["gears"][i] = value
-	GearTune.set_tune(_moto, t)
+	GearTune.set_tune(_moto, t, SaveManager)
 	_refresh.call_deferred()

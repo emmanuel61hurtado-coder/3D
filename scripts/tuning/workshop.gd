@@ -43,7 +43,7 @@ func installed_parts(moto: MotoData) -> Array[PartData]:
 
 func effective(base: MotoData) -> MotoData:
 	var moto: MotoData = UpgradeManager.apply(base, installed_parts(base))
-	GearTune.apply(moto, GearTune.get_tune(base))
+	GearTune.apply(moto, GearTune.get_tune(base, _save))
 	return moto
 
 
@@ -52,7 +52,7 @@ func preview(base: MotoData, part: PartData) -> MotoData:
 	var list: Array[PartData] = installed_parts(base).filter(func(p: PartData) -> bool: return p.slot != part.slot)
 	list.append(part)
 	var moto: MotoData = UpgradeManager.apply(base, list)
-	GearTune.apply(moto, GearTune.get_tune(base))
+	GearTune.apply(moto, GearTune.get_tune(base, _save))
 	return moto
 
 

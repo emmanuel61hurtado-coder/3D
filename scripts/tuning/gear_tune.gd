@@ -9,22 +9,23 @@ const GEAR_MIN: float = 0.85        ## multiplicador mínimo/máximo de cada rel
 const GEAR_MAX: float = 1.15
 
 
-static func get_tune(moto: MotoData) -> Dictionary:
-	var t: Dictionary = SaveManager.tunes.get(String(moto.category), {})
+static func get_tune(moto: MotoData, save: Node) -> Dictionary:
+	var tunes: Dictionary = save.get("tunes") if save.get("tunes") is Dictionary else {}
+	var t: Dictionary = tunes.get(String(moto.category), {})
 	var gears: Array = t.get("gears", [])
 	while gears.size() < moto.gear_ratios.size():
 		gears.append(1.0)
 	return {"front": int(t.get("front", moto.front_sprocket)), "rear": int(t.get("rear", moto.rear_sprocket)), "gears": gears}
 
 
-static func set_tune(moto: MotoData, tune: Dictionary) -> void:
-	SaveManager.tunes[String(moto.category)] = tune
-	SaveManager.save()
+static func set_tune(moto: MotoData, tune: Dictionary, save: Node) -> void:
+	save.tunes[String(moto.category)] = tune
+	save.save()
 
 
-static func reset(moto: MotoData) -> void:
-	SaveManager.tunes.erase(String(moto.category))
-	SaveManager.save()
+static func reset(moto: MotoData, save: Node) -> void:
+	save.tunes.erase(String(moto.category))
+	save.save()
 
 
 ## Aplica el reglaje sobre una moto ya duplicada (no toca el recurso base).
