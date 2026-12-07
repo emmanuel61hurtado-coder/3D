@@ -9,6 +9,7 @@ Todos los recursos externos tienen licencia CC0 (dominio público, uso comercial
 | corrugated_iron (1k) | Textura PBR | assets/textures/corrugated_iron | CC0 |
 | brick_wall_02 (1k) | Textura PBR | assets/textures/brick_wall_02 | CC0 |
 | metal_plate (1k) | Textura PBR | assets/textures/metal_plate | CC0 |
+| asphalt_02, aerial_sand, cracked_concrete, red_brick_03, rusty_metal_02 (1k) | Texturas PBR (escenarios) | assets/textures | CC0 |
 | kloofendal_48d_partly_cloudy_puresky | HDRI 2k | assets/hdri | CC0 |
 | industrial_sunset_puresky | HDRI 2k | assets/hdri | CC0 |
 | kloppenheim_02_puresky | HDRI 2k | assets/hdri | CC0 |
@@ -19,7 +20,11 @@ Descartados por coste (60k–950k triángulos por instancia, inviables en masa o
 
 ## Provisionales con sustitución planificada
 - **Motocicletas y piloto**: geometría procedural (`scripts/vehicles/motorcycle_view.gd`). Sustituir por modelos .glb de artista; los nodos-ancla (cámaras, ruedas, carenados) se mantienen.
-- **Público**: siluetas instanciadas de baja poligonización. Sustituir por impostores/billboards con texturas de personas.
+- **Público, autos, camionetas, furgonetas, avionetas, vallas, sillas**: mallas procedurales de `scripts/environments/mesh_kit.gd` (público animado por shader). Sustituir por modelos .glb CC0 de artista manteniendo las mismas transformaciones de MultiMesh.
+
+## Paquetes del usuario (carpeta del proyecto)
+- `escenarios_drag_motos_claude_pack.zip`: imágenes conceptuales + especificación. Usado solo como referencia de diseño de los 4 escenarios (no se distribuye ninguna imagen en el juego).
+- `50_motos_drag_3d_pack.zip`: 50 OBJ/STL de ~290 triángulos sin texturas ni ruedas separadas, idénticos dentro de cada grupo de 10. No integrados: su calidad es inferior a los modelos Mint actuales.
 - **Sonido de motor**: sintetizado.
 
 ## Motocicletas (Mint, CC0 1.0 — uso comercial sin atribución obligatoria)

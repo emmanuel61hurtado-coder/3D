@@ -49,7 +49,7 @@ func setup(manager: RaceManager, player: Racer, rival: Racer, config: RaceConfig
 	_message.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	root.add_child(_message)
 	_splits = UITheme.label("", 22, UITheme.WHITE)
-	_splits.position = Vector2(MARGIN, 140)
+	_splits.position = Vector2(MARGIN, 190)
 	root.add_child(_splits)
 	var controls := UITheme.label(tr("CONTROLS"), 16, UITheme.STEEL.lightened(0.4))
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, MARGIN)
@@ -78,8 +78,13 @@ func _build_top(root: Control) -> void:
 	_time_label = UITheme.label("0.000", 40, UITheme.WHITE)
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_time_label)
+	var badge := PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", UITheme.box(UITheme.ORANGE, Color.TRANSPARENT))
+	badge.position = Vector2(MARGIN, MARGIN)
+	badge.add_child(UITheme.label(GameSettings.track().display_name, 18, UITheme.WHITE))
+	root.add_child(badge)
 	var bars := VBoxContainer.new()
-	bars.position = Vector2(MARGIN, MARGIN)
+	bars.position = Vector2(MARGIN, MARGIN + 48)
 	root.add_child(bars)
 	for racer in [_player, _rival]:
 		var row := HBoxContainer.new()

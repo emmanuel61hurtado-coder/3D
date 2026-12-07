@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="TrackConditions" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/environments/track_conditions.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "URBANOS DE NOCHE"
+venue = 1
+air_temp_c = 18.0
+humidity_pct = 70.0
+pressure_hpa = 1014.0
+track_temp_c = 20.0
+surface_name = "Asfalto urbano agrietado"
+surface_grip = 0.96
+wetness = 0.15
+time_of_day = 2
+sky_path = "res://assets/hdri/kloppenheim_02_puresky_2k.hdr"
+sky_energy = 0.18
+sun_elevation_deg = 35.0
+sun_azimuth_deg = 60.0
+sun_color = Color(0.55, 0.65, 1, 1)
+sun_energy = 0.04
+fog_density = 0.003
+volumetric_density = 0.02
+exposure = 1.5

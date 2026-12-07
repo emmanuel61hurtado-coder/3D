@@ -23,39 +23,36 @@ static var _rng := RandomNumberGenerator.new()
 static func build(root: Node3D, config: RaceConfig, conditions: TrackConditions) -> void:
 	_rng.seed = SCENERY_SEED
 	Atmosphere.build(root, conditions)
-	var density: float = Graphics.profile.scenery_density
 	var length: float = config.distance_m + RUN_UP + RUN_OFF
 	var center_z: float = RUN_UP - length * 0.5
-	var asphalt := AssetLibrary.wet(AssetLibrary.pbr("asphalt_track", "2k", Vector3(ROAD_WIDTH / 6.0, length / 6.0, 1)), conditions.wetness)
-	_box(root, Vector3(ROAD_WIDTH, 0.04, length), Vector3(0, -0.02, center_z), asphalt)
-	var concrete := AssetLibrary.wet(AssetLibrary.pbr("concrete_pavement", "1k", Vector3(0.25, 0.25, 0.25), true), conditions.wetness)
-	for side in [-1.0, 1.0]:
-		_box(root, Vector3(SHOULDER, 0.05, length), Vector3(side * (ROAD_WIDTH + SHOULDER) * 0.5, -0.02, center_z), concrete)
-	var grass := AssetLibrary.wet(AssetLibrary.pbr("sparse_grass", "1k", Vector3(0.15, 0.15, 0.15), true), conditions.wetness * 0.4)
-	_box(root, Vector3(600, 0.1, length + 400), Vector3(0, -0.1, center_z), grass)
-	_markings(root, config, length, center_z)
-	_rubber(root)
-	_barriers(root, length, center_z)
-	_light_towers(root, length, center_z, conditions)
-	_buildings(root, config, conditions)
-	_stands(root, -STAND_LENGTH * 0.5 - 10.0, density)
-	_stands(root, -config.distance_m + STAND_LENGTH * 0.5, density)
+	match conditions.venue:
+		TrackConditions.Venue.URBAN_NIGHT:
+			VenueBuilder.urban_night(root, config, conditions, length, center_z)
+		TrackConditions.Venue.DESERT_HIGHWAY:
+			VenueBuilder.desert_highway(root, config, conditions, length, center_z)
+		TrackConditions.Venue.AIRFIELD:
+			VenueBuilder.airfield(root, config, conditions, length, center_z)
+		_:
+			VenueBuilder.drag_strip(root, config, conditions, length, center_z)
 	_finish_gantry(root, -config.distance_m)
 	for i in config.split_marks_m.size():
 		if config.split_marks_m[i] < config.distance_m:
 			_board(root, config.split_names[i], -config.split_marks_m[i])
-	_props(root)
 
 
 static func lane_x(lane: int) -> float:
 	return LANE_OFFSET if lane == 0 else -LANE_OFFSET
 
 
-static func _markings(root: Node3D, config: RaceConfig, length: float, center_z: float) -> void:
+## Líneas: central (doble amarilla en carretera), bordes, salida y cuadros de meta.
+static func _markings(root: Node3D, config: RaceConfig, length: float, center_z: float, center: Color, double: bool) -> void:
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color(0.92, 0.92, 0.9)
 	paint.roughness = 0.55
-	_box(root, Vector3(0.18, 0.005, length), Vector3(0, 0.002, center_z), paint)
+	var center_paint := paint.duplicate() as StandardMaterial3D
+	center_paint.albedo_color = center
+	for x in ([-0.12, 0.12] if double else [0.0]):
+		_box(root, Vector3(0.12 if double else 0.18, 0.005, length), Vector3(x, 0.002, center_z), center_paint)
 	for x in [-ROAD_WIDTH * 0.5 + 0.25, ROAD_WIDTH * 0.5 - 0.25]:
 		_box(root, Vector3(0.15, 0.005, length), Vector3(x, 0.002, center_z), paint)
 	_box(root, Vector3(ROAD_WIDTH, 0.005, 0.3), Vector3(0, 0.002, 0), paint)

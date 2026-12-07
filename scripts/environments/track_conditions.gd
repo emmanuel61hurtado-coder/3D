@@ -10,8 +10,10 @@ const WET_GRIP: float = 0.62                ## agarre relativo sobre asfalto com
 
 enum TimeOfDay { DAY, SUNSET, NIGHT }
 enum Weather { CLEAR, OVERCAST, RAIN, FOG }
+enum Venue { DRAG_STRIP, URBAN_NIGHT, DESERT_HIGHWAY, AIRFIELD }
 
 @export var display_name: String = ""
+@export var venue: Venue = Venue.DRAG_STRIP
 @export var air_temp_c: float = 25.0
 @export_range(0.0, 100.0) var humidity_pct: float = 0.0
 @export var pressure_hpa: float = 1013.25

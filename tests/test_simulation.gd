@@ -35,8 +35,8 @@ func _init() -> void:
 	check(sport < et - 3.0, "categoría superior más rápida")
 
 	# Entorno: calor y humedad reducen densidad → menos potencia
-	var temperate: TrackConditions = load("res://data/tracks/temperate.tres")
-	var hot: TrackConditions = load("res://data/tracks/hot.tres")
+	var temperate: TrackConditions = load("res://data/tracks/drag_strip.tres")
+	var hot: TrackConditions = load("res://data/tracks/desert_sunset.tres")
 	print("Densidad templado %.4f · calor %.4f" % [temperate.air_density(), hot.air_density()])
 	check(absf(TrackConditions.new().air_density() - TrackConditions.REFERENCE_DENSITY) < 0.002, "densidad de referencia 25 °C ≈ 1.184")
 	check(hot.air_density() < temperate.air_density(), "calor = aire menos denso")

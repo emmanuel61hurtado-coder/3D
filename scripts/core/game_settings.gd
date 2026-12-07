@@ -6,7 +6,7 @@ const CATALOG_PATH: String = "res://data/customization/catalog.tres"
 const RACE_PATHS: PackedStringArray = ["res://data/races/eighth_mile.tres", "res://data/races/quarter_mile.tres"]
 const DRIVING_MODES: PackedStringArray = ["professional", "intermediate", "simplified"]
 const DRIVING_MODE_PATH: String = "res://data/driving_modes/%s.tres"
-const TRACKS: PackedStringArray = ["temperate", "hot", "sunset", "night", "rain", "fog"]
+const TRACKS: PackedStringArray = ["drag_strip", "urban_night", "desert_sunset", "airfield", "drag_strip_rain"]
 const TRACK_PATH: String = "res://data/tracks/%s.tres"
 const OPPONENTS: PackedStringArray = ["rookie", "competitive", "champion"]
 const OPPONENT_PATH: String = "res://data/opponents/%s.tres"
@@ -62,7 +62,7 @@ func race_config() -> RaceConfig:
 
 
 func track() -> TrackConditions:
-	return load(TRACK_PATH % TRACKS[track_index])
+	return load(TRACK_PATH % TRACKS[clampi(track_index, 0, TRACKS.size() - 1)])
 
 
 func opponent_profile() -> AIProfile:
