@@ -54,6 +54,10 @@ func _ready() -> void:
 		_views.append(view)
 		if i == 0:
 			view.enable_cockpit()
+			var installed: Array[StringName] = []
+			for part in Workshop.new(SaveManager).installed_parts(moto):
+				installed.append(part.id)
+			view.part_visuals().show_parts(installed)
 		view.update_from(racers[i].sim, 0.0, 0.0)
 		view.set_night(track.time_of_day == TrackConditions.TimeOfDay.NIGHT)
 	_camera = CameraManager.new()

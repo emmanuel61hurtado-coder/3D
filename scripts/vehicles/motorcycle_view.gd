@@ -28,6 +28,9 @@ var _naked: Node3D
 var _sport: Node3D
 var _model_material: ShaderMaterial
 var _grip_half_width: float = 0.27
+var _builder: BikeBuilder
+var _livery: Color = Color.WHITE
+var _livery_rim: Color = Color.WHITE
 var telemetry := MotoTelemetry.new()      ## estado para animación (solo lectura de la física)
 var _animator := MotoAnimator.new()
 var _rider: RiderRig
@@ -56,75 +59,23 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 		_build_model(moto, moto.rival_model_path if rival_variant and not moto.rival_model_path.is_empty() else moto.model_path, dark, suit, glass)
 		apply_look(look, catalog)
 		return
-	var steer := Vector3(0, 0.6, -wb * 0.8)
-	var front := Vector3(0, 0, -wb)
-	var swing := Vector3(0, 0.12, -wb * 0.4)
-	# Ruedas: neumático toroidal, llanta con radios, disco y pinza
-	for i in 2:
-		var wheel := Node3D.new()
-		wheel.position = Vector3.ZERO if i == 0 else front
-		(_pivot if i == 0 else _body).add_child(wheel)
-		var tire := TorusMesh.new()
-		tire.inner_radius = r - TIRE_WIDTH * 0.55
-		tire.outer_radius = r
-		tire.rings = 40
-		tire.ring_segments = 14
-		_part(wheel, tire, dark, Vector3.ZERO, Vector3(0, 0, 90))
-		_part(wheel, _cyl(r - TIRE_WIDTH * 0.5, 0.04), _rim, Vector3.ZERO, Vector3(0, 0, 90))
-		_part(wheel, _cyl(0.045, 0.14), metal, Vector3.ZERO, Vector3(0, 0, 90))
-		for k in SPOKES:
-			_part(wheel, _box(Vector3(0.03, r * 1.6, 0.025)), _rim, Vector3(0.025, 0, 0), Vector3(180.0 / SPOKES * k, 0, 0))
-		_part(wheel, _cyl(r * 0.55, 0.008), chrome, Vector3(0.07, 0, 0), Vector3(0, 0, 90))
-		_wheels.append(wheel)
-		_part(_pivot if i == 0 else _body, _box(Vector3(0.05, 0.09, 0.07)), _mat(UITheme.RED, 0.3, 0.4), wheel.position + Vector3(0.09, r * 0.45, 0.1))
-	# Basculante, cadena, chasis, horquilla
-	for x in [-0.09, 0.09]:
-		_beam(_pivot, Vector3(x, 0, 0), swing + Vector3(x, 0, 0), 0.028, metal)
-		_beam(_body, swing + Vector3(x, 0, 0), steer + Vector3(x * 0.6, 0, 0), 0.03, metal)
-		_beam(_body, swing + Vector3(x, 0.05, 0), Vector3(x, 0.58, -wb * 0.15), 0.022, metal)
-		_beam(_body, steer + Vector3(x * 0.9, 0.08, 0), front + Vector3(x * 0.9, 0, 0), 0.028, chrome)
-	_beam(_pivot, Vector3(-0.1, 0.03, 0), Vector3(-0.1, 0.1, -wb * 0.4), 0.012, dark)
-	_part(_body, _box(Vector3(0.24, 0.04, 0.1)), metal, steer + Vector3(0, 0.1, 0))
-	_part(_body, _box(Vector3(0.24, 0.04, 0.1)), metal, steer + Vector3(0, -0.02, 0.0))
-	_beam(_body, swing + Vector3(0, 0.02, 0.15), Vector3(0, 0.5, -wb * 0.3), 0.03, _mat(UITheme.ORANGE, 0.5, 0.4))
-	# Motor
-	var engine := Vector3(0, 0.22, -wb * 0.55)
-	_part(_body, _box(Vector3(0.28, 0.24, 0.34)), metal, engine)
-	_part(_body, _cyl(0.1, 0.24), metal, engine + Vector3(0, 0.12, -0.08), Vector3(-20, 0, 0))
-	for k in 4:
-		_part(_body, _cyl(0.125, 0.012), dark, engine + Vector3(0, 0.08 + k * 0.035, -0.07 - k * 0.012), Vector3(-20, 0, 0))
-	_part(_body, _cyl(0.09, 0.02), chrome, engine + Vector3(0.15, -0.02, 0.05), Vector3(0, 0, 90))
-	# Escape
-	_beam(_body, engine + Vector3(0.05, 0.1, -0.2), engine + Vector3(0.12, -0.15, 0), 0.03, _exhaust)
-	_beam(_body, engine + Vector3(0.12, -0.15, 0), Vector3(0.16, 0.05, -wb * 0.12), 0.03, _exhaust)
-	_part(_body, _cyl(0.065, 0.38), _exhaust, Vector3(0.17, 0.12, 0.02), Vector3(-75, 0, 0))
-	# Depósito, asiento, colín, guardabarros
-	_part(_body, _sphere(0.2), _paint, Vector3(0, 0.6, -wb * 0.55)).scale = Vector3(1.0, 0.75, 1.5)
-	_part(_body, _capsule(0.1, 0.55), dark, Vector3(0, 0.56, -wb * 0.2), Vector3(90, 0, 0)).scale = Vector3(1.15, 1.0, 0.45)
-	_part(_body, _sphere(0.15), _paint, Vector3(0, 0.58, 0.05)).scale = Vector3(0.8, 0.55, 1.9)
-	_part(_body, _box(Vector3(0.12, 0.04, 0.02)), _mat(UITheme.RED, 0.0, 0.3, true), Vector3(0, 0.6, 0.33))
-	_part(_body, _sphere(r + 0.03), _paint, front + Vector3(0, 0.04, 0)).scale = Vector3(0.45, 0.25, 1.0)
-	# Carenados intercambiables
+	# Moto generada en detalle por estilo y ficha real (BikeBuilder).
+	var bb := BikeBuilder.new()
+	bb.build(_body, _pivot, moto)
+	_builder = bb
+	_wheels.assign(bb.wheels)
+	_paint = bb.paint
+	_livery = bb.paint.albedo_color
+	_rim = bb.wheel_mat
+	_livery_rim = bb.wheel_mat.albedo_color
+	_exhaust = bb.exhaust_mat
 	_naked = Node3D.new()
 	_body.add_child(_naked)
-	_part(_naked, _sphere(0.1), dark, steer + Vector3(0, 0.0, -0.12)).scale = Vector3(1, 1, 0.7)
-	_part(_naked, _cyl(0.08, 0.02), _mat(Color("fff6d8"), 0.0, 0.1, true), steer + Vector3(0, 0.0, -0.19), Vector3(90, 0, 0))
 	_sport = Node3D.new()
 	_body.add_child(_sport)
-	_part(_sport, _sphere(0.26), _paint, steer + Vector3(0, -0.06, -0.05)).scale = Vector3(1.05, 1.0, 1.3)
-	for x in [-0.07, 0.07]:
-		_part(_sport, _sphere(0.045), _mat(Color("fff6d8"), 0.0, 0.1, true), steer + Vector3(x, -0.02, -0.37)).scale = Vector3(1.2, 0.7, 0.5)
-	_part(_sport, _box(Vector3(0.3, 0.26, 0.01)), glass, steer + Vector3(0, 0.22, -0.2), Vector3(-35, 0, 0))
-	for x in [-0.17, 0.17]:
-		_part(_sport, _box(Vector3(0.02, 0.34, 0.5)), _paint, Vector3(x, 0.32, -wb * 0.6), Vector3(-10, 0, 0))
-	# Manillar, retrovisores, tablero
-	var bars := steer + Vector3(0, 0.13, 0.08)
-	_part(_body, _cyl(0.014, 0.62), dark, bars, Vector3(0, 0, 90))
-	for x in [-0.27, 0.27]:
-		_part(_body, _cyl(0.02, 0.12), dark, bars + Vector3(x, 0, 0), Vector3(0, 0, 90))
-		_beam(_body, bars + Vector3(x * 0.8, 0, 0), bars + Vector3(x * 1.15, 0.2, 0.0), 0.006, dark)
-		_part(_body, _sphere(0.05), chrome, bars + Vector3(x * 1.15, 0.22, 0)).scale = Vector3(1.4, 0.8, 0.3)
-	_rider_and_dash(bars, Vector3(0, 0.66, -wb * 0.14), suit, dark, glass)
+	_grip_half_width = bb.grip_half
+	_contact_shadow(wb)
+	_rider_and_dash(bb.bars, bb.hips, suit, dark, glass)
 	apply_look(look, catalog)
 
 
@@ -203,9 +154,10 @@ func apply_look(look: MotoLook, catalog: CustomizationCatalog) -> void:
 		_model_material.set_shader_parameter("paint_amount", 1.0 if _moto.paintable and look.paint_index > 0 else 0.0)
 		_paint.albedo_color = catalog.paint(look)
 		return
-	_paint.albedo_color = catalog.paint(look)
-	_rim.albedo_color = catalog.rim(look)
-	_exhaust.albedo_color = catalog.exhaust(look)
+	_paint.albedo_color = _livery if look.paint_index == 0 else catalog.paint(look)
+	_rim.albedo_color = _livery_rim if look.rim_index == 0 else catalog.rim(look)
+	if look.exhaust_index != 0:
+		_exhaust.albedo_color = catalog.exhaust(look)
 	_naked.visible = look.fairing_index == CustomizationCatalog.Fairing.NAKED
 	_sport.visible = look.fairing_index == CustomizationCatalog.Fairing.SPORT
 
@@ -303,6 +255,8 @@ func part_visuals() -> PartVisuals:
 	var pv := PartVisuals.new()
 	add_child(pv)
 	pv.setup(_body, _wheels[0], _wheels[1], _moto.wheelbase_m, _moto.wheel_radius_m)
+	if _builder:
+		pv.mirrors = _builder.mirrors
 	return pv
 
 

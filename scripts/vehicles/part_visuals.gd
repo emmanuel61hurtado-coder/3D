@@ -13,6 +13,7 @@ var _r: float
 var _nodes: Dictionary = {}       ## id → Node3D
 var _pulse: OmniLight3D
 var _pulse_t: float = 0.0
+var mirrors: Node3D        ## retrovisores de serie (se ocultan/cambian con piezas de retrovisor)
 
 
 func setup(body: Node3D, rear: Node3D, front: Node3D, wheelbase: float, radius: float) -> void:
@@ -34,6 +35,8 @@ func show_parts(ids: Array[StringName]) -> void:
 		if not ids.has(id):
 			(_nodes[id] as Node3D).queue_free()
 			_nodes.erase(id)
+	if mirrors:
+		mirrors.visible = not (ids.has(&"mirrors_off") or ids.has(&"mirrors_race"))
 	for id in ids:
 		if not _nodes.has(id):
 			var n: Node3D = _build(id)
@@ -147,6 +150,56 @@ func _build(id: StringName) -> Node3D:
 			for s in [-1.0, 1.0]:
 				var wing := _box(root, Vector3(0.14, 0.015, 0.1), Vector3(s * 0.2, 0.45, -_wb * 0.85), carbon)
 				wing.rotation_degrees = Vector3(-8, 0, s * -12)
+		&"expansion_2t":
+			_cyl(root, 0.06, 0.4, Vector3(0.05, -0.12, -_wb * 0.38), Vector3(-80, 0, 0), _m(Color(0.3, 0.29, 0.31), 0.8, 0.35))
+			_cyl(root, 0.035, 0.28, Vector3(0.12, 0.12, -0.12), Vector3(-65, 0, 0), carbon)
+		&"carb_big", &"carb_race":
+			_cyl(root, 0.035 if id == &"carb_big" else 0.045, 0.09, Vector3(0.1, 0.22, -_wb * 0.45), Vector3(0, 0, 90), _m(Color(0.75, 0.6, 0.3), 0.8, 0.3))
+			_cyl(root, 0.045, 0.06, Vector3(0.17, 0.22, -_wb * 0.45), Vector3(0, 0, 90), red)
+		&"injectors_hf", &"injectors_race":
+			_box(root, Vector3(0.22, 0.02, 0.02), Vector3(0, 0.33, -_wb * 0.48), _m(Color(0.1, 0.35, 0.95), 0.6, 0.3) if id == &"injectors_hf" else red)
+		&"reeds_carbon", &"reeds_race":
+			_box(root, Vector3(0.08, 0.06, 0.06), Vector3(0.0, 0.12, -_wb * 0.42), carbon)
+		&"throttle_quick":
+			_cyl(root, 0.02, 0.11, Vector3(0.28, 0.48, -_wb * 0.78), Vector3(0, 0, 90), red)
+		&"bigbore_2", &"bigbore_4":
+			_cyl(root, 0.075 if id == &"bigbore_2" else 0.085, 0.16, Vector3(0, 0.18, -_wb * 0.6), Vector3(-25, 0, 0), _m(Color(0.85, 0.15, 0.1), 0.6, 0.35) if id == &"bigbore_4" else gold)
+		&"head_ported", &"head_race", &"cyl_2t_ported", &"valves_titanium":
+			_box(root, Vector3(0.24, 0.05, 0.18), Vector3(0, 0.3, -_wb * 0.6), chrome if id != &"head_race" else red)
+		&"shock_drag":
+			for i in 5:
+				var coil := MeshInstance3D.new()
+				var t := TorusMesh.new()
+				t.inner_radius = 0.03
+				t.outer_radius = 0.045
+				coil.mesh = t
+				coil.material_override = red
+				coil.position = Vector3(0, 0.1 + i * 0.03, -0.32 - i * 0.012)
+				root.add_child(coil)
+		&"tires_drag":
+			var slick := MeshInstance3D.new()
+			var tt := TorusMesh.new()
+			tt.inner_radius = _r * 0.72
+			tt.outer_radius = _r * 1.02
+			slick.mesh = tt
+			slick.material_override = _m(Color(0.03, 0.03, 0.03), 0.0, 0.95)
+			slick.rotation_degrees.z = 90
+			slick.scale = Vector3(1, 2.2, 1)
+			_rear.add_child(slick)
+			root.tree_exiting.connect(slick.queue_free)
+		&"fork_cartridge":
+			for s in [-1.0, 1.0]:
+				_cyl(root, 0.03, 0.04, Vector3(s * 0.1, 0.62, -_wb * 0.8), Vector3.ZERO, gold)
+		&"brake_pads", &"brake_master":
+			_cyl(root, 0.022, 0.05, Vector3(0.2, 0.55, -_wb * 0.78), Vector3.ZERO, _m(Color(0.95, 0.95, 0.95, 0.7), 0.0, 0.2) if id == &"brake_master" else gold)
+		&"chain_race":
+			parent = _rear
+			_cyl(root, _r * 0.4, 0.012, Vector3(-0.1, 0, 0), Vector3(0, 0, 90), gold)
+		&"mirrors_race":
+			for s in [-1.0, 1.0]:
+				_box(root, Vector3(0.1, 0.035, 0.02), Vector3(s * 0.33, 0.6, -_wb * 0.72), carbon)
+		&"mirrors_off":
+			pass
 		_:
 			return null
 	parent.add_child(root)
