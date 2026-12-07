@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "PISTA DE DRAG OFICIAL"
+cover_path = "res://assets/ui/covers/drag_strip.jpg"
 venue = 0
 air_temp_c = 26.0
 humidity_pct = 40.0

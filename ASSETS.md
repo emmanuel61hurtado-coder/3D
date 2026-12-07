@@ -23,7 +23,7 @@ Descartados por coste (60k–950k triángulos por instancia, inviables en masa o
 - **Público, autos, camionetas, furgonetas, avionetas, vallas, sillas**: mallas procedurales de `scripts/environments/mesh_kit.gd` (público animado por shader). Sustituir por modelos .glb CC0 de artista manteniendo las mismas transformaciones de MultiMesh.
 
 ## Paquetes del usuario (carpeta del proyecto)
-- `escenarios_drag_motos_claude_pack.zip`: imágenes conceptuales + especificación. Usado solo como referencia de diseño de los 4 escenarios (no se distribuye ninguna imagen en el juego).
+- `escenarios_drag_motos_claude_pack.zip` (arte propio del usuario): especificación de los 4 escenarios y 5 imágenes usadas como portadas del menú en `assets/ui/covers/` (escenas completas con motos y público: no aptas como fondo 3D).
 - `50_motos_drag_3d_pack.zip`: 50 OBJ/STL de ~290 triángulos sin texturas ni ruedas separadas, idénticos dentro de cada grupo de 10. No integrados: su calidad es inferior a los modelos Mint actuales.
 - **Sonido de motor**: sintetizado.
 

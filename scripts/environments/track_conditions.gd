@@ -14,6 +14,7 @@ enum Venue { DRAG_STRIP, URBAN_NIGHT, DESERT_HIGHWAY, AIRFIELD }
 
 @export var display_name: String = ""
 @export var venue: Venue = Venue.DRAG_STRIP
+@export_file("*.jpg", "*.png") var cover_path: String = ""   ## portada del escenario (menú)
 @export var air_temp_c: float = 25.0
 @export_range(0.0, 100.0) var humidity_pct: float = 0.0
 @export var pressure_hpa: float = 1013.25

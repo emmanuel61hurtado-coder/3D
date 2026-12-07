@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "CARRETERA AL ATARDECER"
+cover_path = "res://assets/ui/covers/desert_sunset.jpg"
 venue = 2
 air_temp_c = 34.0
 humidity_pct = 15.0

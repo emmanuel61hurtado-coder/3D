@@ -7,6 +7,8 @@ const SPIN_SPEED: float = 0.35
 const SHOWCASE_SUIT: Color = Color("1a1a1a")
 
 var _showcase: Node3D
+var _cover: TextureRect
+var _cover_name: Label
 
 
 func _ready() -> void:
@@ -34,6 +36,22 @@ func _process(delta: float) -> void:
 func _build_ui(moto: MotoData) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	# Portada del escenario elegido (arte del pack de escenarios), a la derecha del menú.
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", UITheme.box(Color(0, 0, 0, 0.6), UITheme.ORANGE))
+	frame.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 40)
+	frame.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	layer.add_child(frame)
+	var col := VBoxContainer.new()
+	frame.add_child(col)
+	_cover = TextureRect.new()
+	_cover.custom_minimum_size = Vector2(560, 313)
+	_cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	col.add_child(_cover)
+	_cover_name = UITheme.label("", 22, UITheme.WHITE)
+	col.add_child(_cover_name)
+	_show_cover()
 	var box := VBoxContainer.new()
 	box.theme = UITheme.build()
 	box.position = Vector2(80, 60)
@@ -80,8 +98,9 @@ func _build_ui(moto: MotoData) -> void:
 	var tracks: Array = []
 	for id in GameSettings.TRACKS:
 		tracks.append((load(GameSettings.TRACK_PATH % id) as TrackConditions).display_name)
-	_option(box, tr("OPT_TRACK"), tracks, GameSettings.track_index,
-		func(i: int) -> void: GameSettings.track_index = i)
+	_option(box, tr("OPT_TRACK"), tracks, GameSettings.track_index, func(i: int) -> void:
+		GameSettings.track_index = i
+		_show_cover())
 	var rivals: Array = []
 	for id in GameSettings.OPPONENTS:
 		rivals.append((load(GameSettings.OPPONENT_PATH % id) as AIProfile).display_name)
@@ -108,3 +127,9 @@ func _option(parent: Control, title: String, items: Array, selected: int, on_sel
 	row.add_child(opt)
 	parent.add_child(row)
 	return row
+
+
+func _show_cover() -> void:
+	var track: TrackConditions = GameSettings.track()
+	_cover.texture = load(track.cover_path) if track.cover_path != "" else null
+	_cover_name.text = "%s · %s" % [track.display_name, track.surface_name]

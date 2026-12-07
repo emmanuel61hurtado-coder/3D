@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "AEROPUERTO ABANDONADO"
+cover_path = "res://assets/ui/covers/airfield.jpg"
 venue = 3
 air_temp_c = 16.0
 humidity_pct = 75.0

@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "URBANOS DE NOCHE"
+cover_path = "res://assets/ui/covers/urban_night.jpg"
 venue = 1
 air_temp_c = 18.0
 humidity_pct = 70.0
