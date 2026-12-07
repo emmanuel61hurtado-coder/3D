@@ -43,6 +43,25 @@ static func pbr(texture: String, res: String, uv_scale: Vector3 = Vector3.ONE, t
 	return m
 
 
+## Superficie de carrera con el shader anti-repetición (ver shaders/road.gdshader).
+static func road(texture: String, res: String, tile_m: float, wetness: float, rubber: float, gain: float = 1.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/road.gdshader")
+	m.set_shader_parameter("albedo_tex", load(TEXTURE_PATH % [texture, texture, "diff", res]))
+	m.set_shader_parameter("normal_tex", load(TEXTURE_PATH % [texture, texture, "nor_gl", res]))
+	m.set_shader_parameter("rough_tex", load(TEXTURE_PATH % [texture, texture, "rough", res]))
+	var ao_path: String = TEXTURE_PATH % [texture, texture, "ao", res]
+	if ResourceLoader.exists(ao_path):
+		m.set_shader_parameter("ao_tex", load(ao_path))
+	m.set_shader_parameter("noise_tex", grime_texture())
+	m.set_shader_parameter("tile_m", tile_m)
+	m.set_shader_parameter("lane_x", TrackBuilder.LANE_OFFSET)
+	m.set_shader_parameter("wetness", wetness)
+	m.set_shader_parameter("rubber", rubber)
+	m.set_shader_parameter("albedo_gain", gain)
+	return m
+
+
 ## Variante mojada: más oscura y lisa (reflejos con SSR en perfiles que lo permiten).
 static func wet(base: StandardMaterial3D, wetness: float) -> StandardMaterial3D:
 	if wetness <= 0.0:

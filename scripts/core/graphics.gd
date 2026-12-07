@@ -41,6 +41,13 @@ func set_profile(index: int) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(profile.shadow_atlas_size, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(
 		RenderingServer.SHADOW_QUALITY_SOFT_HIGH if profile.soft_shadows else RenderingServer.SHADOW_QUALITY_HARD)
+	# Efectos de pantalla a media resolución: casi la misma imagen a una fracción del coste.
+	var high: bool = profile.soft_shadows
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM if high else RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50.0, 300.0)
+	RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_LOW, true, 0.5, 4, 50.0, 300.0)
+	RenderingServer.environment_set_ssr_roughness_quality(RenderingServer.ENV_SSR_ROUGHNESS_QUALITY_LOW)
+	RenderingServer.environment_set_volumetric_fog_volume_size(64 if high else 48, 48 if high else 32)
+	RenderingServer.environment_set_volumetric_fog_filter_active(high)
 	SaveManager.settings["quality"] = index
 	SaveManager.save()
 	profile_changed.emit()
@@ -80,10 +87,11 @@ func configure(env: Environment) -> void:
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.0
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	env.set_glow_level(0, 0.0)
-	env.set_glow_level(2, 0.6)
-	env.set_glow_level(4, 0.4)
-	env.set_glow_level(6, 0.2)
+	# Solo niveles de baja resolución: halo amplio y suave a una fracción del coste.
+	for level in 7:
+		env.set_glow_level(level, 0.0)
+	env.set_glow_level(3, 0.7)
+	env.set_glow_level(5, 0.5)
 
 
 ## Lente real: desenfoque lejano suave; exposición fija (la da cada pista).
@@ -105,8 +113,9 @@ func add_lens(root: Node) -> void:
 	var rect := ColorRect.new()
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Aberración cromática (copia de pantalla) solo en Alto/Ultra; viñeta y grano multiplicativos siempre.
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/lens.gdshader")
+	mat.shader = preload("res://shaders/lens.gdshader") if profile.dof else preload("res://shaders/lens_mul.gdshader")
 	rect.material = mat
 	layer.add_child(rect)
 	root.add_child(layer)
@@ -114,7 +123,9 @@ func add_lens(root: Node) -> void:
 
 func configure_light(light: DirectionalLight3D) -> void:
 	light.directional_shadow_max_distance = profile.shadow_distance_m
-	light.directional_shadow_split_1 = 0.06
+	# Sombras nítidas solo cerca de la cámara: 2 cascadas salvo en Alto/Ultra.
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if profile.soft_shadows else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	light.directional_shadow_split_1 = 0.06 if profile.soft_shadows else 0.25
 	light.directional_shadow_split_2 = 0.18
 	light.directional_shadow_split_3 = 0.45
 	light.directional_shadow_blend_splits = profile.soft_shadows

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7lefkvtgedf6"
-path="res://.godot/imported/blue_sport_bike_orm.jpg-84625f884d1fd6d7cd210eb33010c9cd.ctex"
+path.s3tc="res://.godot/imported/blue_sport_bike_orm.jpg-84625f884d1fd6d7cd210eb33010c9cd.s3tc.ctex"
+path.etc2="res://.godot/imported/blue_sport_bike_orm.jpg-84625f884d1fd6d7cd210eb33010c9cd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "186ad0e6011f102873ba6c3da65057be"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/motorcycles/source/blue_sport_bike_orm.jpg"
-dest_files=["res://.godot/imported/blue_sport_bike_orm.jpg-84625f884d1fd6d7cd210eb33010c9cd.ctex"]
+dest_files=["res://.godot/imported/blue_sport_bike_orm.jpg-84625f884d1fd6d7cd210eb33010c9cd.s3tc.ctex", "res://.godot/imported/blue_sport_bike_orm.jpg-84625f884d1fd6d7cd210eb33010c9cd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

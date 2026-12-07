@@ -58,9 +58,11 @@ static func combine(parts: Array[Dictionary]) -> ArrayMesh:
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = indices
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return out
+	# LOD progresivo generado (simplificación por error de pantalla), como en un import glTF.
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+	im.generate_lods(25.0, 60.0, [])
+	return im.get_mesh()
 
 
 ## Material compartido: cheer > 0 anima saltos y brazos; emission escala las luces del atrezo.
@@ -260,8 +262,8 @@ static func _capsule(radius: float, height: float) -> CapsuleMesh:
 	var m := CapsuleMesh.new()
 	m.radius = radius
 	m.height = height
-	m.radial_segments = 8
-	m.rings = 2
+	m.radial_segments = 6
+	m.rings = 1
 	return m
 
 
@@ -269,8 +271,8 @@ static func _sphere(radius: float) -> SphereMesh:
 	var m := SphereMesh.new()
 	m.radius = radius
 	m.height = radius * 2.0
-	m.radial_segments = 8
-	m.rings = 4
+	m.radial_segments = 6
+	m.rings = 3
 	return m
 
 

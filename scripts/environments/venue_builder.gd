@@ -10,6 +10,7 @@ const CAR_PAINT: PackedColorArray = [Color(0.6, 0.02, 0.02), Color(0.02, 0.02, 0
 	Color(0.05, 0.15, 0.5), Color(0.85, 0.45, 0.02), Color(0.3, 0.32, 0.34), Color(0.9, 0.75, 0.05), Color(0.1, 0.35, 0.15)]
 const VEST: Color = Color(0.85, 1.0, 0.1)
 const SPONSORS: PackedStringArray = ["TORQUE LAB", "NITRO GRIP", "APEX OIL", "REDLINE", "VOLTA PISTONS", "DRAGSTER TV"]
+const CHUNK_M: float = 40.0
 const SODIUM: Color = Color(1.0, 0.6, 0.25)
 
 
@@ -18,7 +19,7 @@ const SODIUM: Color = Color(1.0, 0.6, 0.25)
 
 static func drag_strip(root: Node3D, config: RaceConfig, conditions: TrackConditions, length: float, center_z: float) -> void:
 	var density: float = Graphics.profile.scenery_density
-	var asphalt := AssetLibrary.wet(AssetLibrary.pbr("asphalt_track", "2k", Vector3(TrackBuilder.ROAD_WIDTH / 6.0, length / 6.0, 1)), conditions.wetness)
+	var asphalt := AssetLibrary.road("asphalt_track", "2k", 6.0, conditions.wetness, 1.0, 5.0)
 	TrackBuilder._box(root, Vector3(TrackBuilder.ROAD_WIDTH, 0.04, length), Vector3(0, -0.02, center_z), asphalt)
 	var concrete := AssetLibrary.wet(AssetLibrary.pbr("concrete_pavement", "1k", Vector3(0.25, 0.25, 0.25), true), conditions.wetness)
 	for side in [-1.0, 1.0]:
@@ -55,7 +56,7 @@ static func drag_strip(root: Node3D, config: RaceConfig, conditions: TrackCondit
 
 static func urban_night(root: Node3D, config: RaceConfig, conditions: TrackConditions, length: float, center_z: float) -> void:
 	var density: float = Graphics.profile.scenery_density
-	var road := AssetLibrary.wet(AssetLibrary.pbr("asphalt_02", "1k", Vector3(TrackBuilder.ROAD_WIDTH / 4.0, length / 4.0, 1)), maxf(conditions.wetness, 0.3))
+	var road := AssetLibrary.road("asphalt_02", "1k", 4.0, maxf(conditions.wetness, 0.3), 0.5)
 	TrackBuilder._box(root, Vector3(TrackBuilder.ROAD_WIDTH, 0.04, length), Vector3(0, -0.02, center_z), road)
 	var walk := AssetLibrary.wet(AssetLibrary.pbr("concrete_pavement", "1k", Vector3(0.3, 0.3, 0.3), true), conditions.wetness)
 	var ground := AssetLibrary.pbr("cracked_concrete", "1k", Vector3(0.12, 0.12, 0.12), true)
@@ -143,7 +144,7 @@ static func _streetlights(root: Node3D, length: float, center_z: float) -> void:
 		light.spot_attenuation = 1.2
 		light.shadow_enabled = Graphics.profile.night_light_shadows and i % 3 == 0
 		light.distance_fade_enabled = true
-		light.distance_fade_begin = 120.0
+		light.distance_fade_begin = 70.0
 		light.distance_fade_length = 40.0
 		light.rotation_degrees.x = -90.0
 		root.add_child(light)
@@ -171,7 +172,7 @@ static func _utility_poles(root: Node3D, length: float, center_z: float) -> void
 
 static func desert_highway(root: Node3D, config: RaceConfig, conditions: TrackConditions, length: float, center_z: float) -> void:
 	var density: float = Graphics.profile.scenery_density
-	var road := AssetLibrary.pbr("asphalt_02", "1k", Vector3(TrackBuilder.ROAD_WIDTH / 4.0, length / 4.0, 1))
+	var road := AssetLibrary.road("asphalt_02", "1k", 4.0, conditions.wetness, 0.35)
 	TrackBuilder._box(root, Vector3(TrackBuilder.ROAD_WIDTH, 0.04, length), Vector3(0, -0.02, center_z), road)
 	var sand := AssetLibrary.pbr("aerial_sand", "1k", Vector3(0.08, 0.08, 0.08), true)
 	TrackBuilder._box(root, Vector3(1600, 0.1, length + 1400), Vector3(0, -0.07, center_z), sand)
@@ -299,7 +300,7 @@ static func _tent(root: Node3D, pos: Vector3, color: Color) -> void:
 
 static func airfield(root: Node3D, config: RaceConfig, conditions: TrackConditions, length: float, center_z: float) -> void:
 	var density: float = Graphics.profile.scenery_density
-	var slab := AssetLibrary.wet(AssetLibrary.pbr("cracked_concrete", "1k", Vector3(TrackBuilder.ROAD_WIDTH / 5.0, length / 5.0, 1)), conditions.wetness)
+	var slab := AssetLibrary.road("cracked_concrete", "1k", 5.0, conditions.wetness, 0.4)
 	TrackBuilder._box(root, Vector3(TrackBuilder.ROAD_WIDTH, 0.04, length), Vector3(0, -0.02, center_z), slab)
 	var apron := AssetLibrary.wet(AssetLibrary.pbr("cracked_concrete", "1k", Vector3(0.12, 0.12, 0.12), true), conditions.wetness)
 	TrackBuilder._box(root, Vector3(60, 0.05, length + 100), Vector3(0, -0.04, center_z), apron)
@@ -446,19 +447,40 @@ static func _crowd(root: Node3D, xforms: Array[Transform3D], cheer: float, phone
 		else:
 			down.append(xf)
 	# Sin sombras propias y con distancia de dibujado limitada: el público es lo más numeroso de la escena.
-	for mmi in [_kit(root, MeshKit.person(true), up, palette, cheer, 0.0), _kit(root, MeshKit.person(false), down, palette, cheer * 0.4, 0.0)]:
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for first in [_kit(root, MeshKit.person(true), up, palette, cheer, 0.0), _kit(root, MeshKit.person(false), down, palette, cheer * 0.4, 0.0)]:
+		for mmi in first.get_parent().get_children():
+			(mmi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			(mmi as GeometryInstance3D).visibility_range_end = 260.0
 	if not screens.is_empty():
 		var quad := QuadMesh.new()
 		quad.size = Vector2(0.07, 0.12)
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://shaders/phone_flash.gdshader")
-		var mmi := _kit(root, quad, screens, PackedColorArray([Color.WHITE]), 0.0, 0.0)
-		mmi.material_override = mat
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for mmi in _kit(root, quad, screens, PackedColorArray([Color.WHITE]), 0.0, 0.0).get_parent().get_children():
+			(mmi as GeometryInstance3D).material_override = mat
+			(mmi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## Instancias en trozos de CHUNK_M metros: cada trozo se descarta fuera de cámara y elige su LOD.
 static func _kit(root: Node3D, mesh: Mesh, xforms: Array[Transform3D], palette: PackedColorArray, cheer: float, emission: float) -> MultiMeshInstance3D:
+	var buckets: Dictionary = {}
+	for xf in xforms:
+		var key: int = floori(xf.origin.z / CHUNK_M)
+		if not buckets.has(key):
+			buckets[key] = [] as Array[Transform3D]
+		(buckets[key] as Array[Transform3D]).append(xf)
+	var first: MultiMeshInstance3D = null
+	var group := Node3D.new()
+	root.add_child(group)
+	var mat := MeshKit.material(cheer, emission)
+	for key in buckets:
+		var mmi := _kit_chunk(group, mesh, buckets[key], palette, mat)
+		if first == null:
+			first = mmi
+	return first if first != null else _kit_chunk(group, mesh, [] as Array[Transform3D], palette, mat)
+
+
+static func _kit_chunk(root: Node3D, mesh: Mesh, xforms: Array[Transform3D], palette: PackedColorArray, mat: Material) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -471,7 +493,7 @@ static func _kit(root: Node3D, mesh: Mesh, xforms: Array[Transform3D], palette: 
 		mm.set_instance_custom_data(i, Color(c.srgb_to_linear(), c.a))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = MeshKit.material(cheer, emission)
+	mmi.material_override = mat
 	root.add_child(mmi)
 	return mmi
 

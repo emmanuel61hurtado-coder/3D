@@ -39,7 +39,6 @@ static func build(root: Node3D, conditions: TrackConditions) -> DirectionalLight
 	sun.light_color = conditions.sun_color
 	sun.light_energy = conditions.sun_energy
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	Graphics.configure_light(sun)
 	root.add_child(sun)

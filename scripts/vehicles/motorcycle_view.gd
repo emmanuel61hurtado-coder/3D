@@ -177,6 +177,7 @@ func _rider_and_dash(bars: Vector3, hips: Vector3, suit: StandardMaterial3D, dar
 func _build_model(moto: MotoData, path: String, dark: StandardMaterial3D, suit: StandardMaterial3D, glass: StandardMaterial3D) -> void:
 	var rig: Dictionary = ModelRig.get_rig(path)
 	var scale: float = moto.wheelbase_m / rig["wheelbase"]
+	_contact_shadow(moto.wheelbase_m)
 	_pivot.position = Vector3(0, rig["radius"] * scale, moto.wheelbase_m * 0.5)
 	_model_material = ShaderMaterial.new()
 	_model_material.shader = PAINT_SHADER
@@ -311,3 +312,27 @@ func _capsule(radius: float, height: float) -> CapsuleMesh:
 	m.radial_segments = 14
 	m.rings = 4
 	return m
+
+
+## Sombra de contacto: oclusión suave proyectada bajo ruedas y chasis (asienta la moto en el asfalto
+## aun fuera del alcance de las cascadas de sombra). Más oscura en los parches de contacto.
+func _contact_shadow(wheelbase: float) -> void:
+	var img := Image.create(32, 128, false, Image.FORMAT_RGBA8)
+	for y in 128:
+		for x in 32:
+			var u: float = (x + 0.5) / 32.0 * 2.0 - 1.0
+			var v: float = (y + 0.5) / 128.0
+			var body: float = clampf(1.0 - u * u, 0.0, 1.0) * clampf(sin(v * PI), 0.0, 1.0) * 0.55
+			var patch := 0.0
+			for c in [0.17, 0.83]:
+				var dv: float = (v - c) * 4.0
+				patch = maxf(patch, exp(-(u * u * 2.5 + dv * dv) * 3.0))
+			img.set_pixel(x, y, Color(0, 0, 0, clampf(maxf(body, patch * 0.9), 0.0, 0.92)))
+	var decal := Decal.new()
+	decal.texture_albedo = ImageTexture.create_from_image(img)
+	decal.size = Vector3(0.8, 0.5, wheelbase + 0.75)
+	decal.position = Vector3(0, 0.05, 0)
+	decal.upper_fade = 0.3
+	decal.lower_fade = 0.3
+	decal.cull_mask = 1
+	add_child(decal)

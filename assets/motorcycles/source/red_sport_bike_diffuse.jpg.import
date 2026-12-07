@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dayoyd07malpb"
-path="res://.godot/imported/red_sport_bike_diffuse.jpg-0204a46fab169397cc71f7b7c386763f.ctex"
+path.s3tc="res://.godot/imported/red_sport_bike_diffuse.jpg-0204a46fab169397cc71f7b7c386763f.s3tc.ctex"
+path.etc2="res://.godot/imported/red_sport_bike_diffuse.jpg-0204a46fab169397cc71f7b7c386763f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a02f8bca966ec1b44b57746bf647c291"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/motorcycles/source/red_sport_bike_diffuse.jpg"
-dest_files=["res://.godot/imported/red_sport_bike_diffuse.jpg-0204a46fab169397cc71f7b7c386763f.ctex"]
+dest_files=["res://.godot/imported/red_sport_bike_diffuse.jpg-0204a46fab169397cc71f7b7c386763f.s3tc.ctex", "res://.godot/imported/red_sport_bike_diffuse.jpg-0204a46fab169397cc71f7b7c386763f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

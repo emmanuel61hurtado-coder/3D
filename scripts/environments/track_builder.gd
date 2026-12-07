@@ -39,6 +39,16 @@ static func build(root: Node3D, config: RaceConfig, conditions: TrackConditions)
 		if config.split_marks_m[i] < config.distance_m:
 			_board(root, config.split_names[i], -config.split_marks_m[i])
 	AssetLibrary.weather_all(root)
+	# Reflejos del entorno para motos y asfalto: una captura al cargar (sin coste por cuadro).
+	var probe := ReflectionProbe.new()
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.size = Vector3(70.0, 40.0, length)
+	probe.position = Vector3(0, 12.0, center_z)
+	probe.origin_offset = Vector3(0, -10.0, length * 0.5 - RUN_UP - 5.0)
+	probe.box_projection = false
+	probe.max_distance = 400.0
+	probe.mesh_lod_threshold = 8.0
+	root.add_child(probe)
 
 
 static func lane_x(lane: int) -> float:
