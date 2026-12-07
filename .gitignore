@@ -3,3 +3,5 @@ export/
 *.apk
 *.aab
 export_credentials.cfg
+*.zip
+modelos/
