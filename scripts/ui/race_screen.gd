@@ -52,6 +52,8 @@ func _ready() -> void:
 		if i > 0:
 			audio.volume_db += RIVAL_VOLUME_OFFSET_DB
 		_views.append(view)
+		if i == 0:
+			view.enable_cockpit()
 		view.update_from(racers[i].sim, 0.0, 0.0)
 		view.set_night(track.time_of_day == TrackConditions.TimeOfDay.NIGHT)
 	_camera = CameraManager.new()

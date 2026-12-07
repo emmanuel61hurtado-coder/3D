@@ -19,6 +19,7 @@ var _speed_label: Label
 var _gear_label: Label
 var _rpm_bar: ProgressBar
 var _rpm_fill: StyleBoxFlat
+var _gauge: SpeedoGauge
 var _status: Label
 var _message: Label
 var _splits: Label
@@ -104,32 +105,17 @@ func _build_top(root: Control) -> void:
 
 
 func _build_dash(root: Control) -> void:
-	var panel := PanelContainer.new()
+	var panel := VBoxContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, MARGIN)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	var row := HBoxContainer.new()
-	box.add_child(row)
-	_speed_label = UITheme.label("0", 64)
-	_speed_label.custom_minimum_size.x = 150
-	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(_speed_label)
-	row.add_child(UITheme.label("km/h", 20, UITheme.STEEL.lightened(0.4)))
-	_gear_label = UITheme.label("1", 64, UITheme.ORANGE)
-	_gear_label.custom_minimum_size.x = 80
-	_gear_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(_gear_label)
-	_rpm_bar = ProgressBar.new()
-	_rpm_bar.custom_minimum_size = Vector2(320, 22)
-	_rpm_bar.max_value = _player.sim.data.max_rpm
-	_rpm_bar.show_percentage = false
-	_rpm_fill = UITheme.box(UITheme.WHITE, Color.TRANSPARENT)
-	_rpm_fill.set_content_margin_all(0)
-	_rpm_bar.add_theme_stylebox_override("fill", _rpm_fill)
-	box.add_child(_rpm_bar)
+	_gauge = SpeedoGauge.new()
+	var data: MotoData = _player.sim.data
+	_gauge.setup(_player.sim.top_speed() * KMH, data.max_rpm, data.rev_limit_rpm * 0.94)
+	box.add_child(_gauge)
 	_status = UITheme.label("", 18, UITheme.ORANGE)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
@@ -137,10 +123,7 @@ func _build_dash(root: Control) -> void:
 
 func _process(delta: float) -> void:
 	var sim: MotoSimulation = _player.sim
-	_speed_label.text = "%d" % roundi(sim.speed * KMH)
-	_gear_label.text = str(sim.transmission.gear)
-	_rpm_bar.value = sim.engine.rpm
-	_rpm_fill.bg_color = UITheme.RED if sim.engine.rpm >= sim.data.auto_shift_rpm else UITheme.WHITE
+	_gauge.feed(sim.speed, sim.engine.rpm, sim.transmission.gear, delta)
 	var flags: PackedStringArray = []
 	if sim.wheelspin:
 		flags.append(tr("WHEELSPIN"))
