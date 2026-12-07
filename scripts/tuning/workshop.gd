@@ -42,14 +42,18 @@ func installed_parts(moto: MotoData) -> Array[PartData]:
 
 
 func effective(base: MotoData) -> MotoData:
-	return UpgradeManager.apply(base, installed_parts(base))
+	var moto: MotoData = UpgradeManager.apply(base, installed_parts(base))
+	GearTune.apply(moto, GearTune.get_tune(base))
+	return moto
 
 
 ## Moto efectiva si se instalara `part` (sustituyendo la de su ranura).
 func preview(base: MotoData, part: PartData) -> MotoData:
 	var list: Array[PartData] = installed_parts(base).filter(func(p: PartData) -> bool: return p.slot != part.slot)
 	list.append(part)
-	return UpgradeManager.apply(base, list)
+	var moto: MotoData = UpgradeManager.apply(base, list)
+	GearTune.apply(moto, GearTune.get_tune(base))
+	return moto
 
 
 func buy(part: PartData) -> bool:

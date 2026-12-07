@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"injectors_hf"
+display_name = "Inyectores de alto caudal"
+category = 1
+slot = &"fuel"
+quality = 2
+price = 600
+requires_stroke = 0
+requires_induction = 1
+torque_mult = 1.04

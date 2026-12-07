@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mirrors_race"
+display_name = "Retrovisores aerodinámicos plegables"
+category = 8
+slot = &"mirrors"
+quality = 1
+price = 150
+requires_stroke = 0
+requires_induction = -1
+drag_mult = 0.98
+mass_add_kg = -0.4

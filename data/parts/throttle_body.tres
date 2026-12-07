@@ -8,6 +8,7 @@ id = &"throttle_body"
 display_name = "Cuerpo de aceleración ampliado"
 category = 1
 slot = &"throttle_body"
+requires_induction = 1
 quality = 2
 price = 650
 torque_mult = 1.05

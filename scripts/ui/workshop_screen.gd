@@ -22,6 +22,12 @@ var _parts3d: PartVisuals
 var _view: MotorcycleView
 var _cam: OrbitCamera
 var _preview: StringName = &""
+var _parts_panel: Control
+var _cmp_panel: Control
+var _tune_panel: Control
+var _tune_box: VBoxContainer
+var _dyno: DynoChart
+const TUNE_TAB: int = 9
 ## Encuadre por categoría (yaw, pitch, distancia): la cámara va a la zona de la moto donde va la pieza.
 const FOCUS: Array[Vector3] = [Vector3(1.6, 0.2, 3.2), Vector3(-1.5, 0.25, 3.2), Vector3(0.8, 0.2, 3.0),
 	Vector3(1.2, 0.7, 3.2), Vector3(-1.2, 0.2, 3.0), Vector3(1.2, 0.25, 3.0), Vector3(2.3, 0.15, 3.2),
@@ -98,11 +104,20 @@ func _build_ui() -> void:
 		tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		rail.add_child(tab)
 		_tabs.append(tab)
+	var tune_tab := _plate_button("REGLAJE Y DINAMÓMETRO", Vector2(220, 50), 14, func() -> void:
+		_category_filter = TUNE_TAB
+		_preview = &""
+		_focus(4)
+		_refresh())
+	tune_tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	rail.add_child(tune_tab)
+	_tabs.append(tune_tab)
 	# Fichas de piezas.
 	var parts := _panel(RED, 12)
 	parts.position = Vector2(268, 100)
 	parts.custom_minimum_size = Vector2(580, 0)
 	root.add_child(parts)
+	_parts_panel = parts
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 10)
 	parts.add_child(pv)
@@ -122,6 +137,7 @@ func _build_ui() -> void:
 	cmp.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	cmp.custom_minimum_size = Vector2(580, 0)
 	root.add_child(cmp)
+	_cmp_panel = cmp
 	var cb := VBoxContainer.new()
 	cmp.add_child(cb)
 	cb.add_child(UITheme.label("COMPARACIÓN (SIMULACIÓN)", 13, MUTED))
@@ -129,6 +145,20 @@ func _build_ui() -> void:
 	_compare.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_compare.custom_minimum_size.x = 550
 	cb.add_child(_compare)
+	# Reglaje de transmisión + banco de potencia.
+	_tune_panel = _panel(RED, 12)
+	_tune_panel.position = Vector2(268, 100)
+	_tune_panel.custom_minimum_size = Vector2(580, 0)
+	root.add_child(_tune_panel)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 8)
+	_tune_panel.add_child(tv)
+	_tune_box = VBoxContainer.new()
+	_tune_box.add_theme_constant_override("separation", 4)
+	tv.add_child(_tune_box)
+	_dyno = DynoChart.new()
+	_dyno.custom_minimum_size = Vector2(550, 190)
+	tv.add_child(_dyno)
 
 
 func _refresh() -> void:
@@ -143,6 +173,13 @@ func _refresh() -> void:
 	if _preview != &"" and not ids.has(_preview):
 		ids.append(_preview)
 	_parts3d.show_parts(ids)
+	var tuning: bool = _category_filter == TUNE_TAB
+	_parts_panel.visible = not tuning
+	_cmp_panel.visible = not tuning
+	_tune_panel.visible = tuning
+	if tuning:
+		_build_tune()
+		return
 	for child in _list.get_children():
 		child.queue_free()
 	for part in _shop.parts:
@@ -248,3 +285,82 @@ func _show_compare(part: PartData) -> void:
 		part.display_name, tr("CMP_TITLE"), track.display_name,
 		tr("CMP_ET"), b["et"], a["et"], tr("CMP_TRAP"), roundi(b["trap"] * KMH), roundi(a["trap"] * KMH),
 		tr("CMP_TOP"), roundi(top_b), roundi(top_a), tr("CMP_MASS"), before.mass_kg, after.mass_kg]
+
+
+## Página de reglaje: piñón, corona y recorrido de cada marcha con lectura en vivo de velocidad por marcha.
+func _build_tune() -> void:
+	for c in _tune_box.get_children():
+		c.queue_free()
+	var tune: Dictionary = GearTune.get_tune(_moto)
+	var tuned: MotoData = _shop.effective(_moto)
+	_dyno.show_motos(_moto, tuned)
+	var head := "%s · %d cc · %s · cadena %s · primaria %.3f" % [_moto.display_name, tuned.displacement_cc,
+		_moto.fuel_system, _moto.chain, _moto.primary_ratio]
+	_tune_box.add_child(UITheme.label(head, 14, MUTED))
+	var sprockets := HBoxContainer.new()
+	sprockets.add_theme_constant_override("separation", 10)
+	_tune_box.add_child(sprockets)
+	sprockets.add_child(_spin("Piñón", tune["front"], _moto.front_sprocket - GearTune.FRONT_RANGE, _moto.front_sprocket + GearTune.FRONT_RANGE, 1.0,
+		func(v: float) -> void: _set_tune("front", int(v))))
+	sprockets.add_child(_spin("Corona", tune["rear"], _moto.rear_sprocket - GearTune.REAR_RANGE, _moto.rear_sprocket + GearTune.REAR_RANGE, 1.0,
+		func(v: float) -> void: _set_tune("rear", int(v))))
+	sprockets.add_child(UITheme.label("Final total %.2f" % tuned.final_drive, 16, UITheme.ORANGE))
+	var circ: float = TAU * tuned.wheel_radius_m
+	for i in tuned.gear_ratios.size():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var l := UITheme.label("%dª" % (i + 1), 16, UITheme.WHITE)
+		l.custom_minimum_size.x = 34
+		row.add_child(l)
+		var slider := HSlider.new()
+		slider.min_value = GearTune.GEAR_MIN
+		slider.max_value = GearTune.GEAR_MAX
+		slider.step = 0.01
+		slider.value = float(tune["gears"][i])
+		slider.custom_minimum_size.x = 220
+		var gi: int = i
+		slider.drag_ended.connect(func(_changed: bool) -> void: _set_gear(gi, slider.value))
+		row.add_child(slider)
+		var vmax: float = tuned.rev_limit_rpm / 60.0 / (tuned.gear_ratios[i] * tuned.final_drive) * circ * 3.6
+		row.add_child(UITheme.label("rel. %.3f · %d km/h al corte" % [tuned.gear_ratios[i], roundi(vmax)], 14, MUTED))
+		_tune_box.add_child(row)
+	var est: Dictionary = QuarterMileEstimator.estimate(tuned, GameSettings.track())
+	_tune_box.add_child(UITheme.label("Estimación 402 m: %.3f s · %d km/h  ·  par máx %.1f Nm · %d CV" % [est["et"],
+		roundi(est["trap"] * KMH), tuned.peak_torque_nm, roundi(_peak_hp(tuned))], 16, UITheme.WHITE))
+	_tune_box.add_child(_action("De serie", true, func() -> void:
+		GearTune.reset(_moto)
+		_refresh()))
+
+
+func _peak_hp(m: MotoData) -> float:
+	var best: float = 0.0
+	for i in 61:
+		best = maxf(best, DynoChart.hp_at(m, m.rev_limit_rpm * i / 60.0))
+	return best
+
+
+func _spin(title: String, value: float, lo: float, hi: float, step: float, on_change: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_child(UITheme.label(title, 15, MUTED))
+	var s := SpinBox.new()
+	s.min_value = maxf(lo, 9.0)
+	s.max_value = hi
+	s.step = step
+	s.value = value
+	s.value_changed.connect(on_change)
+	row.add_child(s)
+	return row
+
+
+func _set_tune(key: String, value: int) -> void:
+	var t: Dictionary = GearTune.get_tune(_moto)
+	t[key] = value
+	GearTune.set_tune(_moto, t)
+	_refresh.call_deferred()
+
+
+func _set_gear(i: int, value: float) -> void:
+	var t: Dictionary = GearTune.get_tune(_moto)
+	t["gears"][i] = value
+	GearTune.set_tune(_moto, t)
+	_refresh.call_deferred()

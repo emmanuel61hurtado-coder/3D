@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gearbox_close"
+display_name = "Caja de cambios de relación cerrada"
+category = 4
+slot = &"gearbox"
+quality = 3
+price = 1300
+requires_stroke = 0
+requires_induction = -1
+shift_time_mult = 0.85

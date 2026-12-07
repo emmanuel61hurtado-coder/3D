@@ -8,6 +8,7 @@ id = &"camshaft_race"
 display_name = "Árbol de levas de competición"
 category = 0
 slot = &"camshaft"
+requires_stroke = 4
 quality = 3
 price = 1200
 torque_mult = 1.03

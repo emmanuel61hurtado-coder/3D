@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"reeds_carbon"
+display_name = "Láminas (flappers) de fibra de carbono"
+category = 1
+slot = &"reeds"
+quality = 2
+price = 300
+requires_stroke = 2
+requires_induction = -1
+throttle_response_mult = 1.15
+torque_mult = 1.03

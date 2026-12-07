@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"carb_big"
+display_name = "Carburador de 28 mm de corredera plana"
+category = 1
+slot = &"fuel"
+quality = 2
+price = 500
+requires_stroke = 0
+requires_induction = 0
+torque_mult = 1.05
+throttle_response_mult = 1.1

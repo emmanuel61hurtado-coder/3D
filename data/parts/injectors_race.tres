@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"injectors_race"
+display_name = "Inyectores de competición + bomba de alta presión"
+category = 1
+slot = &"fuel"
+quality = 3
+price = 1100
+requires_stroke = 0
+requires_induction = 1
+torque_mult = 1.07
+throttle_response_mult = 1.1

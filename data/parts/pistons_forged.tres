@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pistons_forged"
+display_name = "Pistones forjados de alta compresión"
+category = 0
+slot = &"pistons"
+quality = 3
+price = 1100
+requires_stroke = 0
+requires_induction = -1
+torque_mult = 1.07
+rev_limit_add_rpm = 300

@@ -3,7 +3,7 @@ extends Node
 
 const SAVE_PATH: String = "user://save.json"
 const BACKUP_PATH: String = "user://save.backup.json"
-const FORMAT_VERSION: int = 3
+const FORMAT_VERSION: int = 4
 const START_MONEY: int = 2000
 
 var save_path: String = SAVE_PATH     ## las pruebas usan otra ruta
@@ -13,6 +13,7 @@ var looks: Dictionary = {}            ## categoría -> MotoLook serializado
 var money: int = START_MONEY
 var inventory: Array = []             ## ids de piezas poseídas
 var installed: Dictionary = {}        ## categoría de moto -> {ranura: id}
+var tunes: Dictionary = {}           ## categoría de moto -> reglaje de transmisión (GearTune)
 var settings: Dictionary = {}         ## opciones del jugador (calidad gráfica, cámara...)
 
 
@@ -36,6 +37,7 @@ func _load_from(path: String) -> bool:
 	inventory = data.get("inventory", []) if data.get("inventory", []) is Array else []
 	installed = _dict(data, "installed")
 	settings = _dict(data, "settings")
+	tunes = _dict(data, "tunes")
 	return true
 
 
@@ -68,7 +70,7 @@ func set_look(category: StringName, look: MotoLook) -> void:
 
 func save() -> void:
 	var text: String = JSON.stringify({"version": FORMAT_VERSION, "best_et": best_et, "selected_moto": selected_moto,
-		"looks": looks, "money": money, "inventory": inventory, "installed": installed, "settings": settings})
+		"looks": looks, "money": money, "inventory": inventory, "installed": installed, "settings": settings, "tunes": tunes})
 	var tmp: String = save_path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:

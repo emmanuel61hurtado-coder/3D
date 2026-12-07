@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rods_forged"
+display_name = "Bielas forjadas de sección H"
+category = 0
+slot = &"rods"
+quality = 2
+price = 650
+requires_stroke = 0
+requires_induction = -1
+rev_limit_add_rpm = 600
+friction_mult = 0.97

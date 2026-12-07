@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cam_sport"
+display_name = "Árbol de levas deportivo"
+category = 0
+slot = &"camshaft"
+quality = 2
+price = 600
+requires_stroke = 4
+requires_induction = -1
+torque_mult = 1.02
+rpm_curve_shift = 0.04
+rev_limit_add_rpm = 200

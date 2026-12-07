@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brake_master"
+display_name = "Bomba de freno radial"
+category = 7
+slot = &"master"
+quality = 2
+price = 400
+requires_stroke = 0
+requires_induction = -1
+brake_mult = 1.12

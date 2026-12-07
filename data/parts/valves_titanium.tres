@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"valves_titanium"
+display_name = "Válvulas de titanio y muelles reforzados"
+category = 0
+slot = &"valves"
+quality = 3
+price = 900
+requires_stroke = 4
+requires_induction = -1
+rev_limit_add_rpm = 700
+torque_mult = 1.02

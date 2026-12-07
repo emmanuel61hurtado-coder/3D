@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brake_pads"
+display_name = "Pastillas sinterizadas"
+category = 7
+slot = &"pads"
+quality = 1
+price = 120
+requires_stroke = 0
+requires_induction = -1
+brake_mult = 1.08

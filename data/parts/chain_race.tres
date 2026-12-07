@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chain_race"
+display_name = "Cadena O-ring de competición con eslabones huecos"
+category = 4
+slot = &"chain"
+quality = 3
+price = 450
+requires_stroke = 0
+requires_induction = -1
+friction_mult = 0.96
+mass_add_kg = -0.6

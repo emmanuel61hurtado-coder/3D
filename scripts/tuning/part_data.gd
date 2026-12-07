@@ -13,7 +13,11 @@ const CATEGORY_KEYS: PackedStringArray = ["CAT_ENGINE", "CAT_INTAKE", "CAT_EXHAU
 @export_range(1, 3) var quality: int = 1                ## 1 calle · 2 deportiva · 3 competición
 @export var price: int = 0
 @export var compatible: PackedStringArray = PackedStringArray()   ## categorías de moto; vacío = todas
+@export_enum("Cualquiera:0", "Solo 2T:2", "Solo 4T:4") var requires_stroke: int = 0
+@export_enum("Cualquiera:-1", "Carburador:0", "Inyección:1") var requires_induction: int = -1
 @export_group("Modificadores")
+@export var displacement_mult: float = 1.0                ## cilindro/carrera mayor: más cc y par proporcional
+@export var rpm_curve_shift: float = 0.0                  ## desplaza el pico de par hacia arriba (+) o abajo (−) del rango
 @export var torque_mult: float = 1.0
 @export var rev_limit_add_rpm: float = 0.0
 @export var mass_add_kg: float = 0.0
@@ -29,12 +33,20 @@ const CATEGORY_KEYS: PackedStringArray = ["CAT_ENGINE", "CAT_INTAKE", "CAT_EXHAU
 
 
 func is_compatible(moto: MotoData) -> bool:
+	if requires_stroke != 0 and moto.engine_stroke != requires_stroke:
+		return false
+	if requires_induction != -1 and int(moto.induction) != requires_induction:
+		return false
 	return compatible.is_empty() or compatible.has(String(moto.category))
 
 
 ## Descripción generada a partir de los modificadores reales (no hay texto inventado).
 func effects() -> PackedStringArray:
 	var out: PackedStringArray = []
+	if not is_equal_approx(displacement_mult, 1.0):
+		out.append("Cilindrada %+d%%" % roundi((displacement_mult - 1.0) * 100.0))
+	if rpm_curve_shift != 0.0:
+		out.append("Pico de par %s" % ("más arriba" if rpm_curve_shift > 0.0 else "más abajo"))
 	_pct(out, "FX_TORQUE", torque_mult)
 	_pct(out, "FX_GRIP", grip_mult)
 	_pct(out, "FX_DRAG", drag_mult)

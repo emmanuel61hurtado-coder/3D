@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crank_light"
+display_name = "Cigüeñal aligerado y equilibrado"
+category = 0
+slot = &"crank"
+quality = 2
+price = 700
+requires_stroke = 0
+requires_induction = -1
+throttle_response_mult = 1.25
+friction_mult = 0.92
+rev_limit_add_rpm = 300

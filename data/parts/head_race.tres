@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"head_race"
+display_name = "Culata de competición CNC (cámara rediseñada)"
+category = 0
+slot = &"head"
+quality = 3
+price = 1600
+requires_stroke = 4
+requires_induction = -1
+torque_mult = 1.09

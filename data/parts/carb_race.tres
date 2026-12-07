@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tuning/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"carb_race"
+display_name = "Carburador de competición 34 mm"
+category = 1
+slot = &"fuel"
+quality = 3
+price = 950
+requires_stroke = 0
+requires_induction = 0
+torque_mult = 1.09
+throttle_response_mult = 1.2
