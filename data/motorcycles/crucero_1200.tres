@@ -12,6 +12,7 @@ point_count = 4
 script = ExtResource("1")
 display_name = "Crucero 1200"
 category = &"crucero_1200"
+model_path = "res://assets/motorcycles/source/crucero_1200.glb"
 body_style = 3
 induction = 1
 bore_mm = 88.9

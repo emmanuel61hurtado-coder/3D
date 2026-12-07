@@ -42,3 +42,7 @@ Pendiente: **Sport Motorcycle (tevy.dev, CC0, 3 LOD y piezas separadas)** — us
 ## Menú principal
 - `assets/ui/menu_background.png`: fondo del pack del usuario `DRAG_RACING_3D_Menu_Godot4.zip` (imagen generada aportada por el usuario).
 - Garaje: texturas `concrete_pavement`, `corrugated_iron`, `metal_plate` y modelos `old_tyre`, `barrel_03` de Poly Haven (CC0), ya listados arriba.
+
+## Motocicletas Tripo (generadas con Tripo Studio HD v3.1, ~20k caras, PBR)
+Originales en `assets/motorcycles/source/tripo/*_meshopt.glb` (EXT_meshopt_compression); `tripo/convertir.ps1` los descomprime a `assets/motorcycles/source/<id>.glb`, que es lo que usan las fichas.
+Street 125, Supersport 600, Hiper 1000 RR, Halcón 1300, Crucero 1200 y Pique 115 2T (nueva, pique colombiano).

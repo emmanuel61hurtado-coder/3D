@@ -12,6 +12,7 @@ point_count = 4
 script = ExtResource("1")
 display_name = "Supersport 600"
 category = &"super_600"
+model_path = "res://assets/motorcycles/source/super_600.glb"
 body_style = 1
 induction = 1
 bore_mm = 67

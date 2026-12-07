@@ -12,6 +12,7 @@ point_count = 4
 script = ExtResource("1")
 display_name = "Hiper 1000 RR"
 category = &"hiper_1000"
+model_path = "res://assets/motorcycles/source/hiper_1000.glb"
 body_style = 1
 induction = 1
 bore_mm = 76

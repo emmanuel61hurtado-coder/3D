@@ -12,6 +12,7 @@ point_count = 4
 script = ExtResource("1")
 display_name = "Halcón 1300"
 category = &"halcon_1300"
+model_path = "res://assets/motorcycles/source/halcon_1300.glb"
 body_style = 1
 induction = 1
 bore_mm = 81

@@ -6,6 +6,7 @@ const MOTO_PATHS: PackedStringArray = [
 	"res://data/motorcycles/sport_300.tres",
 	"res://data/motorcycles/cub_110.tres",
 	"res://data/motorcycles/raptor_125.tres",
+	"res://data/motorcycles/pique_2t_115.tres",
 	"res://data/motorcycles/mx_125.tres",
 	"res://data/motorcycles/duo_150.tres",
 	"res://data/motorcycles/scrambler_200.tres",
