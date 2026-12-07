@@ -26,6 +26,7 @@ var _style_page: Control
 var _cards: Array[Button] = []
 var _tabs: Array[Button] = []
 var _maxima: Dictionary = {}
+var _carousel: ScrollContainer
 
 
 func _ready() -> void:
@@ -75,6 +76,8 @@ func _refresh() -> void:
 	_view.apply_look(_garage.look, _garage.catalog)
 	for i in _cards.size():
 		_style_card(_cards[i], i == _garage.index)
+	if _carousel:
+		_carousel.ensure_control_visible.call_deferred(_cards[_garage.index])
 
 
 func _fill_specs(moto: MotoData) -> void:
@@ -199,10 +202,18 @@ func _build_ui() -> void:
 	strip.add_theme_constant_override("separation", 14)
 	root.add_child(strip)
 	strip.add_child(_plate_button("◀", Vector2(56, 120), func() -> void: _garage.cycle_moto(-1)))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(1020, 164)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	strip.add_child(scroll)
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 12)
+	scroll.add_child(cards)
+	_carousel = scroll
 	for i in _garage.motos.size():
 		var card := _card(_garage.motos[i])
 		card.pressed.connect(_garage.select.bind(i))
-		strip.add_child(card)
+		cards.add_child(card)
 		_cards.append(card)
 	strip.add_child(_plate_button("▶", Vector2(56, 120), func() -> void: _garage.cycle_moto(1)))
 	_show_page(0)
@@ -238,7 +249,7 @@ func _tab(parent: Control, text: String, hint: String, action: Callable) -> Butt
 
 func _card(moto: MotoData) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(240, 150)
+	b.custom_minimum_size = Vector2(200, 150)
 	b.focus_mode = Control.FOCUS_ALL
 	var v := VBoxContainer.new()
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
