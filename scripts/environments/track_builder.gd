@@ -39,6 +39,7 @@ static func build(root: Node3D, config: RaceConfig, conditions: TrackConditions)
 		if config.split_marks_m[i] < config.distance_m:
 			_board(root, config.split_names[i], -config.split_marks_m[i])
 	AssetLibrary.weather_all(root)
+	_horizon(root, conditions, center_z)
 	# Reflejos del entorno para motos y asfalto: una captura al cargar (sin coste por cuadro).
 	var probe := ReflectionProbe.new()
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
@@ -326,3 +327,56 @@ static func _dark() -> StandardMaterial3D:
 	m.albedo_color = Color(0.06, 0.065, 0.07)
 	m.roughness = 0.6
 	return m
+
+
+## Horizonte 360° procedural (shaders/horizon.gdshader): anillo abierto a gran distancia con siluetas
+## por escenario. Un único draw call; colores derivados de la hora y el clima de la pista.
+static func _horizon(root: Node3D, conditions: TrackConditions, center_z: float) -> void:
+	const RADIUS: float = 1500.0
+	const HEIGHT: float = 260.0
+	var ring := CylinderMesh.new()
+	ring.top_radius = RADIUS
+	ring.bottom_radius = RADIUS
+	ring.height = HEIGHT
+	ring.radial_segments = 96
+	ring.rings = 1
+	ring.cap_top = false
+	ring.cap_bottom = false
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/horizon.gdshader")
+	var style: int = 0
+	var far := Color(0.46, 0.52, 0.6)
+	var near := Color(0.13, 0.17, 0.13)
+	var glow: float = 0.0
+	match conditions.venue:
+		TrackConditions.Venue.URBAN_NIGHT:
+			style = 1
+			far = Color(0.05, 0.06, 0.09)
+			near = Color(0.025, 0.025, 0.035)
+			glow = 1.0
+		TrackConditions.Venue.DESERT_HIGHWAY:
+			style = 2
+			far = Color(0.8, 0.62, 0.55)
+			near = Color(0.6, 0.44, 0.34)
+		TrackConditions.Venue.AIRFIELD:
+			style = 3
+			far = Color(0.5, 0.53, 0.55)
+			near = Color(0.2, 0.23, 0.2)
+	if conditions.weather != TrackConditions.Weather.CLEAR:
+		far = far.lerp(Color(0.62, 0.64, 0.66), 0.5)
+		near = near.lerp(Color(0.4, 0.42, 0.43), 0.35)
+	if conditions.time_of_day == TrackConditions.TimeOfDay.SUNSET and style != 2:
+		far = far.lerp(Color(0.75, 0.5, 0.42), 0.5)
+	mat.set_shader_parameter("style", style)
+	mat.set_shader_parameter("far_color", far)
+	mat.set_shader_parameter("near_color", near)
+	mat.set_shader_parameter("window_glow", glow)
+	mat.set_shader_parameter("seed", float(conditions.venue) + 1.0)
+	mat.set_shader_parameter("ring_height", HEIGHT)
+	var mi := MeshInstance3D.new()
+	mi.mesh = ring
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(0, HEIGHT * 0.5 - 15.0, center_z)
+	mi.extra_cull_margin = RADIUS
+	root.add_child(mi)

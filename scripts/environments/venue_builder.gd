@@ -177,17 +177,7 @@ static func desert_highway(root: Node3D, config: RaceConfig, conditions: TrackCo
 	var sand := AssetLibrary.pbr("aerial_sand", "1k", Vector3(0.08, 0.08, 0.08), true)
 	TrackBuilder._box(root, Vector3(1600, 0.1, length + 1400), Vector3(0, -0.07, center_z), sand)
 	TrackBuilder._markings(root, config, length, center_z, Color(0.95, 0.72, 0.1), true)
-	var rock := AssetLibrary.pbr("aerial_sand", "1k", Vector3(0.01, 0.01, 0.01), true).duplicate() as StandardMaterial3D
-	rock.albedo_color = Color(0.78, 0.55, 0.42)
-	for spec in [[Vector3(0, 0, -config.distance_m - 900.0), 0.0, 2600.0, 220.0], [Vector3(-650, 0, center_z), PI * 0.5, 2200.0, 140.0],
-			[Vector3(700, 0, center_z - 200.0), -PI * 0.5, 2200.0, 160.0]]:
-		var mi := MeshInstance3D.new()
-		mi.mesh = MeshKit.ridge(spec[2], 500.0, spec[3], int(spec[1] * 100.0) + 7)
-		mi.material_override = rock
-		mi.position = spec[0]
-		mi.rotation.y = spec[1]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mi)
+	# Las mesetas y cordilleras lejanas las dibuja el horizonte 360° (TrackBuilder._horizon).
 	var scrub: Array[Transform3D] = []
 	for i in int(900 * density):
 		var x: float = TrackBuilder._rng.randf_range(14.0, 400.0) * (-1.0 if TrackBuilder._rng.randf() < 0.5 else 1.0)
