@@ -11,6 +11,14 @@ const CAR_PAINT: PackedColorArray = [Color(0.6, 0.02, 0.02), Color(0.02, 0.02, 0
 const VEST: Color = Color(0.85, 1.0, 0.1)
 const SPONSORS: PackedStringArray = ["TORQUE LAB", "NITRO GRIP", "APEX OIL", "REDLINE", "VOLTA PISTONS", "DRAGSTER TV"]
 const CHUNK_M: float = 40.0
+const CROWD_FENCE: String = "res://assets/crowd/crowd_fence.png"
+const CROWD_RAIL: String = "res://assets/crowd/crowd_rail.png"
+const STAFF_FLAG: String = "res://assets/crowd/staff_flag.png"
+const STAFF_MECH_A: String = "res://assets/crowd/staff_mech_a.png"
+const STAFF_MECH_B: String = "res://assets/crowd/staff_mech_b.png"
+const STAFF_PHOTO: String = "res://assets/crowd/staff_photo.png"
+## Alto real de cada franja (m) y hundimiento bajo el suelo (m) para que los pies apoyen.
+const CARD_HEIGHT: Dictionary = {CROWD_FENCE: Vector2(2.3, 0.02), CROWD_RAIL: Vector2(1.9, 0.02)}
 const SODIUM: Color = Color(1.0, 0.6, 0.25)
 
 
@@ -40,15 +48,7 @@ static func drag_strip(root: Node3D, config: RaceConfig, conditions: TrackCondit
 		_banner(root, SPONSORS[i % SPONSORS.size()], Vector3(side * (wall_x - 0.32), 0.45, 30.0 - i * 26.0), side,
 			Color.from_hsv(float(i % SPONSORS.size()) / SPONSORS.size(), 0.75, 0.55))
 	# Público de pie tras el muro derecho, comisarios con chaleco, fotógrafos y juez de salida.
-	var crowd: Array[Transform3D] = []
-	for z in _spread(30.0, -60.0, int(90 * density)):
-		for row in 3:
-			crowd.append(_facing(Vector3(wall_x + 1.2 + row * 0.7 + TrackBuilder._rng.randf_range(-0.2, 0.2), 0, z), 1.0))
-	_crowd(root, crowd, 0.6, false)
-	var crew: Array[Transform3D] = []
-	for p in [Vector3(-7.6, 0, 3.0), Vector3(-7.8, 0, -8.0), Vector3(7.7, 0, -14.0), Vector3(7.6, 0, 9.0), Vector3(-7.4, 0, -40.0)]:
-		crew.append(_facing(p, signf(p.x)))
-	_crowd(root, crew, 0.0, false, PackedColorArray([VEST]))
+	_card_strip(root, CROWD_FENCE, 1.0, wall_x + 1.4, 32.0, -64.0, 2)
 	_starter(root, Vector3(-EDGE - 1.2, 0, 2.5))
 
 
@@ -79,12 +79,10 @@ static func urban_night(root: Node3D, config: RaceConfig, conditions: TrackCondi
 			z -= TrackBuilder._rng.randf_range(5.5, 9.0)
 	_kit(root, MeshKit.car(), cars, CAR_PAINT, 0.0, 1.0)
 	_kit(root, MeshKit.van(), vans, CAR_PAINT, 0.0, 1.0)
-	var crowd: Array[Transform3D] = []
 	for side in [-1.0, 1.0]:
-		for z in _spread(35.0, -150.0, int(150 * density)) + _spread(-config.distance_m + 60.0, -config.distance_m - 40.0, int(70 * density)):
-			for row in 2:
-				crowd.append(_facing(Vector3(side * (EDGE + 0.9 + row * 0.75 + TrackBuilder._rng.randf_range(-0.15, 0.15)), 0.08, z), side))
-	_crowd(root, crowd, 1.0, true)
+		_card_strip(root, CROWD_FENCE, side, side * (EDGE + 1.3), 36.0, -150.0, 2, 0.08)
+		_card_strip(root, CROWD_FENCE, side, side * (EDGE + 1.3), -config.distance_m + 60.0, -config.distance_m - 40.0, 2, 0.08)
+	_starter(root, Vector3(-EDGE - 1.0, 0.08, 2.5))
 
 
 static func _warehouses(root: Node3D, config: RaceConfig, side: float) -> void:
@@ -204,11 +202,11 @@ static func desert_highway(root: Node3D, config: RaceConfig, conditions: TrackCo
 		var fx: float = side * (EDGE + 3.0)
 		var zf: float = 40.0
 		while zf > -config.distance_m - 30.0:
-			fence.append(Transform3D(Basis(), Vector3(fx, 0, zf)))
+			if zf < -140.0 and zf > -config.distance_m + 70.0:
+				fence.append(Transform3D(Basis(), Vector3(fx, 0, zf)))
 			zf -= 2.5
-		for z in _spread(38.0, -140.0, int(110 * density)) + _spread(-config.distance_m + 70.0, -config.distance_m - 25.0, int(60 * density)):
-			for row in 2:
-				crowd.append(_facing(Vector3(fx + side * (0.9 + row * 0.7 + TrackBuilder._rng.randf_range(-0.15, 0.15)), 0, z), side))
+		_card_strip(root, CROWD_FENCE, side, fx, 40.0, -140.0, 2)
+		_card_strip(root, CROWD_FENCE, side, fx, -config.distance_m + 70.0, -config.distance_m - 30.0, 2)
 		var zp: float = 30.0
 		while zp > -config.distance_m - 60.0:
 			var xf := Transform3D(Basis(Vector3.UP, side * PI * 0.5 + TrackBuilder._rng.randf_range(-0.2, 0.2)), Vector3(side * (EDGE + 11.0 + TrackBuilder._rng.randf_range(0, 3)), 0, zp))
@@ -335,8 +333,11 @@ static func airfield(root: Node3D, config: RaceConfig, conditions: TrackConditio
 	for side in [-1.0, 1.0]:
 		var zr: float = 40.0
 		while zr > -config.distance_m - 60.0:
-			rails.append(Transform3D(Basis(), Vector3(side * (EDGE + 4.0), 0, zr)))
+			if zr < -70.0 and zr > -config.distance_m + 40.0:
+				rails.append(Transform3D(Basis(), Vector3(side * (EDGE + 4.0), 0, zr)))
 			zr -= 4.0
+		_card_strip(root, CROWD_RAIL, side, side * (EDGE + 4.0), 40.0, -70.0, 1)
+		_card_strip(root, CROWD_RAIL, side, side * (EDGE + 4.0), -config.distance_m + 40.0, -config.distance_m - 60.0, 1)
 	_kit(root, _guardrail_mesh(), rails, PackedColorArray([Color(0.55, 0.35, 0.22), Color(0.45, 0.3, 0.2)]), 0.0, 0.0)
 	# Grupos de aficionados, furgonetas de equipos, sillas plegables y generadores del árbol portátil.
 	var crowd: Array[Transform3D] = []
@@ -346,13 +347,10 @@ static func airfield(root: Node3D, config: RaceConfig, conditions: TrackConditio
 		var zc: float = 30.0
 		while zc > -config.distance_m - 20.0:
 			var center := Vector3(side * (EDGE + 6.5 + TrackBuilder._rng.randf_range(0, 2)), 0, zc)
-			for k in int(TrackBuilder._rng.randf_range(5, 12) * density + 2):
-				crowd.append(_facing(center + Vector3(TrackBuilder._rng.randf_range(-1.2, 1.2), 0, TrackBuilder._rng.randf_range(-2.5, 2.5)), side))
 			for k in 3:
 				chairs.append(Transform3D(Basis(Vector3.UP, side * PI * 0.5), center + Vector3(side * 1.8, 0, -1.5 + k * 1.2)))
 			vans.append(Transform3D(Basis(Vector3.UP, TrackBuilder._rng.randf_range(-0.3, 0.3)), center + Vector3(side * 6.0, 0, 0)))
 			zc -= TrackBuilder._rng.randf_range(28.0, 45.0)
-	_crowd(root, crowd, 0.5, false)
 	_kit(root, MeshKit.van(), vans, CAR_PAINT, 0.0, 0.0)
 	_kit(root, _chair_mesh(), chairs, PackedColorArray([Color(0.1, 0.25, 0.5), Color(0.5, 0.1, 0.1), Color(0.15, 0.15, 0.15)]), 0.0, 0.0)
 	var genset := StandardMaterial3D.new()
@@ -360,8 +358,6 @@ static func airfield(root: Node3D, config: RaceConfig, conditions: TrackConditio
 	genset.roughness = 0.5
 	for i in 2:
 		TrackBuilder._box(root, Vector3(0.7, 0.6, 1.0), Vector3(-EDGE - 3.0 - i * 1.0, 0.3, 4.0), genset)
-	var crew: Array[Transform3D] = [_facing(Vector3(-EDGE - 2.0, 0, 3.0), -1.0), _facing(Vector3(EDGE + 2.0, 0, -10.0), 1.0)]
-	_crowd(root, crew, 0.0, false, PackedColorArray([VEST]))
 	_starter(root, Vector3(-EDGE - 1.2, 0, 2.5))
 
 
@@ -488,25 +484,69 @@ static func _kit_chunk(root: Node3D, mesh: Mesh, xforms: Array[Transform3D], pal
 	return mmi
 
 
+## Personal de pista fotorrealista (impostores que giran hacia la cámara): juez de salida con
+## bandera a cuadros, mecánicos junto a la línea y fotógrafo en el primer tramo.
 static func _starter(root: Node3D, pos: Vector3) -> void:
-	var judge: Array[Transform3D] = [_facing(pos, -1.0)]
-	_crowd(root, judge, 0.0, false, PackedColorArray([Color(0.95, 0.95, 0.95)]))
-	var img := Image.create(8, 8, false, Image.FORMAT_RGB8)
-	for x in 8:
-		for y in 8:
-			img.set_pixel(x, y, Color.WHITE if (x + y) % 2 == 0 else Color.BLACK)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var flag := MeshInstance3D.new()
+	_staff(root, STAFF_FLAG, 2.45, pos)
+	_staff(root, STAFF_MECH_A, 1.7, Vector3(EDGE + 1.6, pos.y, 1.0))
+	_staff(root, STAFF_MECH_B, 1.8, Vector3(-EDGE - 2.2, pos.y, -2.5))
+	_staff(root, STAFF_PHOTO, 1.75, Vector3(EDGE + 1.3, pos.y, -20.0))
+	_staff(root, STAFF_PHOTO, 1.75, Vector3(-EDGE - 1.4, pos.y, -26.0))
+
+
+static func _staff(root: Node3D, path: String, height: float, pos: Vector3) -> void:
+	var tex: Texture2D = load(path)
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.6, 0.45)
-	flag.mesh = quad
-	flag.material_override = mat
-	flag.position = pos + Vector3(0.35, 2.1, 0)
-	flag.rotation.y = PI * 0.5
-	root.add_child(flag)
+	quad.size = Vector2(height * tex.get_width() / tex.get_height(), height)
+	quad.center_offset = Vector3(0, height * 0.5, 0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = quad
+	mi.material_override = _card_material(tex, true, 0.006)
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+
+
+## Franja de público fotorrealista (impostores) a lo largo de la pista, mirando hacia ella.
+## rows > 1 añade filas escalonadas detrás, espejadas y desplazadas, para dar volumen.
+static func _card_strip(root: Node3D, path: String, side: float, x: float, z_from: float, z_to: float, rows: int, y: float = 0.0) -> void:
+	var tex: Texture2D = load(path)
+	var spec: Vector2 = CARD_HEIGHT[path]
+	var height: float = spec.x
+	var width: float = height * tex.get_width() / tex.get_height()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(width, height)
+	quad.center_offset = Vector3(0, height * 0.5 - spec.y, 0)
+	var xforms: Array[Transform3D] = []
+	var custom: PackedColorArray = []
+	for row in rows:
+		var z: float = z_from - row * width * 0.5
+		while z - width * 0.5 > z_to:
+			var basis := Basis(Vector3.UP, -side * PI * 0.5).scaled(Vector3.ONE * (1.0 + row * 0.04))
+			xforms.append(Transform3D(basis, Vector3(x + side * row * 0.9, y, z - width * 0.5)))
+			custom.append(Color(TrackBuilder._rng.randf(), 1.0 if (row + xforms.size()) % 2 == 0 else 0.0, 0, 0))
+			z -= width * 0.97
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+		mm.set_instance_custom_data(i, custom[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = _card_material(tex, false, 0.03)
+	root.add_child(mmi)
+
+
+static func _card_material(tex: Texture2D, billboard: bool, sway: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/crowd_card.gdshader")
+	m.set_shader_parameter("albedo_tex", tex)
+	m.set_shader_parameter("billboard", billboard)
+	m.set_shader_parameter("sway", sway)
+	return m
 
 
 static func _banner(root: Node3D, text: String, pos: Vector3, side: float, color: Color) -> void:
