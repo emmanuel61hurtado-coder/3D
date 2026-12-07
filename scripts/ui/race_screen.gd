@@ -44,7 +44,7 @@ func _ready() -> void:
 	for i in racers.size():
 		var view := MotorcycleView.new()
 		add_child(view)
-		view.build(moto, SaveManager.get_look(moto.category) if i == 0 else _rival_look(catalog, seed_value), catalog, PLAYER_SUIT if i == 0 else RIVAL_SUIT)
+		view.build(moto, SaveManager.get_look(moto.category) if i == 0 else _rival_look(catalog, seed_value), catalog, PLAYER_SUIT if i == 0 else RIVAL_SUIT, i > 0)
 		view.position.x = TrackBuilder.lane_x(i)
 		var audio := EngineAudio.new()
 		view.add_child(audio)
@@ -95,7 +95,7 @@ func _rival_look(catalog: CustomizationCatalog, seed_value: int) -> MotoLook:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var look := MotoLook.new()
-	look.paint_index = rng.randi_range(0, catalog.paints.size() - 1)
+	look.paint_index = 0 if rng.randf() < 0.5 else rng.randi_range(1, catalog.paints.size() - 1)
 	look.rim_index = rng.randi_range(0, catalog.rims.size() - 1)
 	look.fairing_index = rng.randi_range(0, catalog.fairing_names.size() - 1)
 	return look

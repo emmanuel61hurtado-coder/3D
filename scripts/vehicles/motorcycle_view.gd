@@ -4,6 +4,7 @@ extends Node3D
 
 const TIRE_WIDTH: float = 0.13
 const SPOKES: int = 5
+const PAINT_SHADER: Shader = preload("res://shaders/vehicle_paint.gdshader")
 const WHEELIE_START: float = 0.85     ## wheelie_ratio a partir del cual la suspensión delantera se descarga visiblemente
 const WHEELIE_FULL: float = 1.3
 const WHEELIE_MAX_DEG: float = 14.0
@@ -30,9 +31,11 @@ var _rim: StandardMaterial3D
 var _exhaust: StandardMaterial3D
 var _naked: Node3D
 var _sport: Node3D
+var _model_material: ShaderMaterial
+var _grip_half_width: float = 0.27
 
 
-func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_color: Color) -> void:
+func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_color: Color, rival_variant: bool = false) -> void:
 	_moto = moto
 	var r: float = moto.wheel_radius_m
 	var wb: float = moto.wheelbase_m
@@ -51,6 +54,10 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 	var suit := _mat(rider_color, 0.0, 0.75)
 	var glass := _mat(Color(0.1, 0.12, 0.15, 0.45), 0.0, 0.05)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if not moto.model_path.is_empty():
+		_build_model(moto, moto.rival_model_path if rival_variant and not moto.rival_model_path.is_empty() else moto.model_path, dark, suit, glass)
+		apply_look(look, catalog)
+		return
 	var steer := Vector3(0, 0.6, -wb * 0.8)
 	var front := Vector3(0, 0, -wb)
 	var swing := Vector3(0, 0.12, -wb * 0.4)
@@ -119,6 +126,12 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 		_part(_body, _cyl(0.02, 0.12), dark, bars + Vector3(x, 0, 0), Vector3(0, 0, 90))
 		_beam(_body, bars + Vector3(x * 0.8, 0, 0), bars + Vector3(x * 1.15, 0.2, 0.0), 0.006, dark)
 		_part(_body, _sphere(0.05), chrome, bars + Vector3(x * 1.15, 0.22, 0)).scale = Vector3(1.4, 0.8, 0.3)
+	_rider_and_dash(bars, Vector3(0, 0.66, -wb * 0.14), suit, dark, glass)
+	apply_look(look, catalog)
+
+
+func _rider_and_dash(bars: Vector3, hips: Vector3, suit: StandardMaterial3D, dark: StandardMaterial3D, glass: StandardMaterial3D) -> void:
+	var wb: float = _moto.wheelbase_m
 	var dash := Node3D.new()
 	dash.position = bars + Vector3(0, 0.06, -0.06)
 	dash.rotation_degrees.x = -40
@@ -133,8 +146,6 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 	_gear_label = _label3d(dash, Vector3(0.06, -0.032, 0.02), 32)
 	_gear_label.modulate = UITheme.ORANGE
 	_shift_lamp = _part(dash, _sphere(0.008), _mat(UITheme.RED, 0.0, 0.5), Vector3(0, 0.05, 0.02))
-	# Piloto
-	var hips := Vector3(0, 0.66, -wb * 0.14)
 	var chest := hips + Vector3(0, 0.36, -0.3)
 	var torso := _beam(_body, hips, chest, 0.16, suit)
 	var helmet := _part(_body, _sphere(0.14), _paint, chest + Vector3(0, 0.2, -0.1))
@@ -143,7 +154,7 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 	_hidden_in_fp.append_array([torso, helmet, visor])
 	for side in [-1.0, 1.0]:
 		var shoulder: Vector3 = chest + Vector3(side * 0.18, 0.02, 0)
-		var grip: Vector3 = bars + Vector3(side * 0.27, 0, 0)
+		var grip: Vector3 = bars + Vector3(side * _grip_half_width, 0, 0)
 		var elbow: Vector3 = (shoulder + grip) * 0.5 + Vector3(side * 0.08, -0.06, 0.04)
 		_beam(_body, shoulder, elbow, 0.05, suit)
 		_beam(_body, elbow, grip, 0.042, suit)
@@ -154,17 +165,53 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 		_beam(_body, knee, foot, 0.06, suit)
 		_part(_body, _box(Vector3(0.09, 0.1, 0.22)), dark, foot + Vector3(0, -0.02, -0.05))
 	first_person_anchor = Node3D.new()
-	first_person_anchor.position = chest + Vector3(0, 0.28, -0.02)
-	first_person_anchor.rotation_degrees.x = -14
+	first_person_anchor.position = hips + Vector3(0, 0.68, -0.16)
+	first_person_anchor.rotation_degrees.x = -17
 	_body.add_child(first_person_anchor)
 	third_person_anchor = Node3D.new()
 	third_person_anchor.position = Vector3(0, 1.5, 3.4)
 	third_person_anchor.rotation_degrees.x = -12
 	_pivot.add_child(third_person_anchor)
-	apply_look(look, catalog)
+
+
+func _build_model(moto: MotoData, path: String, dark: StandardMaterial3D, suit: StandardMaterial3D, glass: StandardMaterial3D) -> void:
+	var rig: Dictionary = ModelRig.get_rig(path)
+	var scale: float = moto.wheelbase_m / rig["wheelbase"]
+	_pivot.position = Vector3(0, rig["radius"] * scale, moto.wheelbase_m * 0.5)
+	_model_material = ShaderMaterial.new()
+	_model_material.shader = PAINT_SHADER
+	var source: BaseMaterial3D = rig["material"]
+	_model_material.set_shader_parameter("albedo_tex", source.albedo_texture)
+	_model_material.set_shader_parameter("normal_tex", source.normal_texture)
+	_model_material.set_shader_parameter("orm_tex", source.roughness_texture)
+	var body := MeshInstance3D.new()
+	body.mesh = rig["body"]
+	body.material_override = _model_material
+	body.scale = Vector3.ONE * scale
+	_body.add_child(body)
+	for i in 2:
+		var wheel := Node3D.new()
+		wheel.position = Vector3.ZERO if i == 0 else Vector3(0, 0, -moto.wheelbase_m)
+		(_pivot if i == 0 else _body).add_child(wheel)
+		var mi := MeshInstance3D.new()
+		mi.mesh = rig["wheel_rear"] if i == 0 else rig["wheel_front"]
+		mi.material_override = _model_material
+		mi.scale = Vector3.ONE * scale
+		wheel.add_child(mi)
+		_wheels.append(wheel)
+	var grip: Vector3 = rig["grip"] * scale
+	var bars := Vector3(0, grip.y - 0.02, grip.z + 0.04)
+	_grip_half_width = absf(grip.x) - 0.04
+	var seat: Vector3 = rig["seat"] * scale
+	_rider_and_dash(bars, seat + Vector3(0, 0.06, 0), suit, dark, glass)
 
 
 func apply_look(look: MotoLook, catalog: CustomizationCatalog) -> void:
+	if _model_material:
+		_model_material.set_shader_parameter("paint_color", catalog.paint(look))
+		_model_material.set_shader_parameter("paint_amount", 1.0 if _moto.paintable and look.paint_index > 0 else 0.0)
+		_paint.albedo_color = catalog.paint(look)
+		return
 	_paint.albedo_color = catalog.paint(look)
 	_rim.albedo_color = catalog.rim(look)
 	_exhaust.albedo_color = catalog.exhaust(look)

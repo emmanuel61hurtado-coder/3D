@@ -79,10 +79,17 @@ func _rebuild_options() -> void:
 	for child in _option_rows.get_children():
 		child.queue_free()
 	var c: CustomizationCatalog = _garage.catalog
-	_swatches(tr("OPT_PAINT"), c.paints, c.paint_names, &"paint_index")
-	_swatches(tr("OPT_RIMS"), c.rims, c.rim_names, &"rim_index")
-	_choice(tr("OPT_FAIRING"), c.fairing_names, &"fairing_index")
-	_choice(tr("OPT_EXHAUST"), c.exhaust_names, &"exhaust_index")
+	var moto: MotoData = _garage.current()
+	var procedural: bool = moto.model_path.is_empty()
+	# Solo se muestran opciones que el modelo actual puede representar de verdad.
+	if procedural or moto.paintable:
+		_swatches(tr("OPT_PAINT"), c.paints, c.paint_names, &"paint_index")
+	if procedural:
+		_swatches(tr("OPT_RIMS"), c.rims, c.rim_names, &"rim_index")
+		_choice(tr("OPT_FAIRING"), c.fairing_names, &"fairing_index")
+		_choice(tr("OPT_EXHAUST"), c.exhaust_names, &"exhaust_index")
+	if not procedural and not moto.paintable:
+		_option_rows.add_child(UITheme.label(tr("NO_PAINT"), 16, UITheme.STEEL.lightened(0.4)))
 
 
 func _swatches(title: String, colors: PackedColorArray, names: PackedStringArray, option: StringName) -> void:

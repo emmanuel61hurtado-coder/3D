@@ -4,6 +4,10 @@ extends Resource
 
 @export var display_name: String = ""
 @export var category: StringName = &""
+@export_group("Modelo 3D")
+@export_file("*.glb", "*.gltf") var model_path: String = ""   ## vacío = geometría procedural provisional
+@export_file("*.glb", "*.gltf") var rival_model_path: String = ""   ## variante visual para el rival (misma física)
+@export var paintable: bool = false                           ## el modelo tiene paneles pintados recoloreables
 @export_group("Ficha técnica")
 @export var displacement_cc: int = 0
 @export var engine_layout: String = ""

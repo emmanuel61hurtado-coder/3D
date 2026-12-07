@@ -21,3 +21,14 @@ Descartados por coste (60k–950k triángulos por instancia, inviables en masa o
 - **Motocicletas y piloto**: geometría procedural (`scripts/vehicles/motorcycle_view.gd`). Sustituir por modelos .glb de artista; los nodos-ancla (cámaras, ruedas, carenados) se mantienen.
 - **Público**: siluetas instanciadas de baja poligonización. Sustituir por impostores/billboards con texturas de personas.
 - **Sonido de motor**: sintetizado.
+
+## Motocicletas (Mint, CC0 1.0 — uso comercial sin atribución obligatoria)
+| Modelo | Uso | Ruta | Fuente |
+|---|---|---|---|
+| Naked Street Motorcycle | Street 125 | assets/motorcycles/source/naked_street.glb | https://mint.gg/free-3d-models/naked-street-motorcycle |
+| Red Sport Bike Motorcycle | Sport 300 | assets/motorcycles/source/red_sport_bike.glb | https://mint.gg/free-3d-models/red-sport-bike-motorcycle |
+| Blue Sport Bike Motorcycle | Rival Sport 300 | assets/motorcycles/source/blue_sport_bike.glb | https://mint.gg/free-3d-models/blue-sport-bike-motorcycle |
+
+Son mallas únicas (~19k triángulos) generadas con IA: `ModelRig` separa en tiempo de carga neumático+llanta de cada rueda y orienta el modelo. Limitaciones: texturas algo difusas en primer plano; sin piloto.
+
+Pendiente: **Sport Motorcycle (tevy.dev, CC0, 3 LOD y piezas separadas)** — usa compresión EXT_meshopt_compression que Godot no importa; requiere convertirlo con gltf-transform (`npx @gltf-transform/cli dequantize` + descompresión) antes de integrarlo.
