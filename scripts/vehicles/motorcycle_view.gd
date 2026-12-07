@@ -298,6 +298,14 @@ func enable_cockpit() -> void:
 		_part(_body, face, mirror_mat, head + Vector3(0, 0, 0.033), Vector3(0, side * -8.0, 0))
 
 
+## Capa de piezas del taller visibles sobre esta moto.
+func part_visuals() -> PartVisuals:
+	var pv := PartVisuals.new()
+	add_child(pv)
+	pv.setup(_body, _wheels[0], _wheels[1], _moto.wheelbase_m, _moto.wheel_radius_m)
+	return pv
+
+
 ## Oculta el piloto (exhibición en el garaje).
 func set_rider_visible(v: bool) -> void:
 	if _rider:

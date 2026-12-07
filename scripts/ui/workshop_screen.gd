@@ -18,6 +18,14 @@ var _list: VBoxContainer
 var _compare: Label
 var _category_filter: int = 0
 var _tabs: Array[Button] = []
+var _parts3d: PartVisuals
+var _view: MotorcycleView
+var _cam: OrbitCamera
+var _preview: StringName = &""
+## Encuadre por categoría (yaw, pitch, distancia): la cámara va a la zona de la moto donde va la pieza.
+const FOCUS: Array[Vector3] = [Vector3(1.6, 0.2, 3.2), Vector3(-1.5, 0.25, 3.2), Vector3(0.8, 0.2, 3.0),
+	Vector3(1.2, 0.7, 3.2), Vector3(-1.2, 0.2, 3.0), Vector3(1.2, 0.25, 3.0), Vector3(2.3, 0.15, 3.2),
+	Vector3(2.0, 0.15, 2.7), Vector3(2.8, 0.3, 3.4)]
 
 
 func _ready() -> void:
@@ -26,18 +34,19 @@ func _ready() -> void:
 	for path in GameSettings.MOTO_PATHS:
 		motos.append(load(path))
 	WorkshopRoom.build(self, motos, _moto)
-	var view := MotorcycleView.new()
-	add_child(view)
-	view.build(_moto, SaveManager.get_look(_moto.category), GameSettings.catalog(), RIDER_SUIT)
-	view.set_rider_visible(false)
-	view.position = Vector3(0, 0.08, -_moto.wheelbase_m * 0.5)
-	view.rotation_degrees.y = -65
-	var cam := Camera3D.new()
-	cam.fov = 58
-	cam.attributes = Graphics.camera_attributes()
-	cam.position = Vector3(-3.4, 1.6, 4.6)
-	add_child(cam)
-	cam.look_at(Vector3(-3.4, 1.1, -1.0))
+	_view = MotorcycleView.new()
+	add_child(_view)
+	_view.build(_moto, SaveManager.get_look(_moto.category), GameSettings.catalog(), RIDER_SUIT)
+	_view.set_rider_visible(false)
+	_view.position = Vector3(0, 0.08, -_moto.wheelbase_m * 0.5)
+	_parts3d = _view.part_visuals()
+	# Cámara orbital sobre la moto (arrastrar/rueda), desplazada para que la moto quede libre a la derecha.
+	_cam = OrbitCamera.new()
+	_cam.attributes = Graphics.camera_attributes()
+	_cam.h_offset = -0.75
+	_cam.target = Vector3(0, 0.6, 0)
+	add_child(_cam)
+	_focus(0)
 	_build_ui()
 	_shop.changed.connect(_refresh)
 	_refresh()
@@ -83,6 +92,8 @@ func _build_ui() -> void:
 	for i in PartData.CATEGORY_KEYS.size():
 		var tab := _plate_button(tr(PartData.CATEGORY_KEYS[i]).to_upper(), Vector2(220, 50), 15, func() -> void:
 			_category_filter = i
+			_preview = &""
+			_focus(i)
 			_refresh())
 		tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		rail.add_child(tab)
@@ -126,6 +137,12 @@ func _refresh() -> void:
 		var on: bool = i == _category_filter
 		_tabs[i].add_theme_stylebox_override("normal", UITheme.plate(Color(0.45, 0.03, 0.06, 0.95) if on else PANEL,
 			RED if on else Color(0.5, 0.52, 0.58, 0.5)))
+	var ids: Array[StringName] = []
+	for p in _shop.installed_parts(_moto):
+		ids.append(p.id)
+	if _preview != &"" and not ids.has(_preview):
+		ids.append(_preview)
+	_parts3d.show_parts(ids)
 	for child in _list.get_children():
 		child.queue_free()
 	for part in _shop.parts:
@@ -171,10 +188,19 @@ func _row(part: PartData) -> Control:
 	elif _shop.is_installed(_moto, part):
 		actions.add_child(_action(tr("UNINSTALL"), true, func() -> void: _shop.uninstall(_moto, part)))
 	else:
-		actions.add_child(_action(tr("INSTALL"), part.is_compatible(_moto), func() -> void: _shop.install(_moto, part)))
+		actions.add_child(_action(tr("INSTALL"), part.is_compatible(_moto), func() -> void:
+			_shop.install(_moto, part)
+			_parts3d.highlight(part.id)))
 	if _shop.owns(part):
 		actions.add_child(_action("%s $%d" % [tr("SELL"), roundi(part.price * Workshop.SELL_RATIO)], true, func() -> void: _shop.sell(part)))
 	return card
+
+
+func _focus(category: int) -> void:
+	var f: Vector3 = FOCUS[category]
+	_cam.yaw = f.x
+	_cam.pitch = f.y
+	_cam.distance = f.z
 
 
 func _action(text: String, enabled: bool, callback: Callable) -> Button:
@@ -208,6 +234,9 @@ func _plate_button(text: String, size: Vector2, font: int, action: Callable) -> 
 
 
 func _show_compare(part: PartData) -> void:
+	_preview = part.id
+	_refresh()
+	_parts3d.highlight(part.id)
 	var before: MotoData = _shop.effective(_moto)
 	var after: MotoData = _shop.preview(_moto, part)
 	var track: TrackConditions = GameSettings.track()
