@@ -24,6 +24,7 @@ static func get_rig(path: String) -> Dictionary:
 	scene.free()
 	var mdt := MeshDataTool.new()
 	mdt.create_from_surface(source, 0)
+	_normalize(mdt)
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
 	for i in mdt.get_vertex_count():
@@ -74,6 +75,45 @@ static func get_rig(path: String) -> Dictionary:
 	rig["grip"] = _grip(mdt, rear, seat_src)
 	_cache[path] = rig
 	return rig
+
+
+## Los modelos generados (Tripo) llegan normalizados a 1 unidad y con orientación arbitraria.
+## Lleva el eje largo a Z con el frente en +Z (el manillar, lo más ancho de la mitad superior,
+## queda hacia delante) y escala a ~metros para que los umbrales absolutos sirvan. La escala
+## final la fija luego la distancia entre ejes de la ficha.
+const NORMALIZED_LENGTH: float = 2.0
+
+static func _normalize(mdt: MeshDataTool) -> void:
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for i in mdt.get_vertex_count():
+		lo = lo.min(mdt.get_vertex(i))
+		hi = hi.max(mdt.get_vertex(i))
+	var size: Vector3 = hi - lo
+	var along_x: bool = size.x > size.z
+	var length: float = maxf(size.x, size.z)
+	var widest: float = 0.0
+	var front: float = 0.0
+	for i in mdt.get_vertex_count():
+		var v := mdt.get_vertex(i)
+		var side: float = v.z if along_x else v.x
+		if v.y > lo.y + size.y * 0.55 and absf(side) > widest:
+			widest = absf(side)
+			front = v.x if along_x else v.z
+	var basis := Basis.IDENTITY
+	if along_x:
+		basis = Basis(Vector3.UP, -PI * 0.5)   # +X → +Z
+	if front < 0.0:
+		basis = Basis(Vector3.UP, PI) * basis
+	var k: float = NORMALIZED_LENGTH / length if length < 1.2 else 1.0
+	if basis == Basis.IDENTITY and is_equal_approx(k, 1.0):
+		return
+	for i in mdt.get_vertex_count():
+		mdt.set_vertex(i, basis * mdt.get_vertex(i) * k)
+		mdt.set_vertex_normal(i, basis * mdt.get_vertex_normal(i))
+		var t: Plane = mdt.get_vertex_tangent(i)
+		var tv: Vector3 = basis * t.normal
+		mdt.set_vertex_tangent(i, Plane(tv, t.d))
 
 
 static func _flip(v: Vector3) -> Vector3:
