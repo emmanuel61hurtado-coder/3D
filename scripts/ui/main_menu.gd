@@ -20,6 +20,54 @@ var _start_hint: Label
 func _ready() -> void:
 	get_tree().paused = false
 	_build_ui(GameSettings.selected_moto())
+	var pre: Node = get_node_or_null(^"/root/Preloader")
+	if pre and not pre.warmed:
+		_loading_overlay(pre)
+
+
+## Pantalla de carga solo en el primer arranque: tapa la precarga y la compilación de shaders para que
+## después garaje, taller y carrera entren sin tirones.
+func _loading_overlay(pre: Node) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var bg := TextureRect.new()
+	bg.texture = load(BACKGROUND)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(bg)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_child(shade)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	box.offset_bottom = -70
+	box.add_theme_constant_override("separation", 10)
+	bg.add_child(box)
+	var title := UITheme.label("CALENTANDO MOTORES…", 26, UITheme.WHITE)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var track := ColorRect.new()
+	track.color = Color(1, 1, 1, 0.15)
+	track.custom_minimum_size = Vector2(520, 6)
+	box.add_child(track)
+	var bar := ColorRect.new()
+	bar.color = RED
+	bar.size = Vector2(0, 6)
+	track.add_child(bar)
+	var tw := create_tween().set_loops()
+	tw.tween_property(bar, "size:x", 520.0, 1.2).from(0.0).set_trans(Tween.TRANS_SINE)
+	await pre.warm_finished
+	tw.kill()
+	var fade := create_tween()
+	fade.tween_property(bg, "modulate:a", 0.0, 0.35)
+	fade.tween_callback(layer.queue_free)
 
 
 func _build_ui(moto: MotoData) -> void:

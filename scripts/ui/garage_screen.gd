@@ -16,6 +16,7 @@ const THUMB: Vector2i = Vector2i(320, 170)
 
 var _garage := GarageManager.new()
 var _thumbs: Array[TextureRect] = []
+const THUMB_DIR: String = "user://thumbs"
 var _view: MotorcycleView
 var _name_label: Label
 var _sub_label: Label
@@ -54,11 +55,20 @@ func _compute_maxima() -> void:
 			_maxima[key] = maxf(_maxima[key], s[key])
 
 
+## Las estimaciones simulan el cuarto de milla completo: se guardan por moto + piezas + reglaje + pista
+## y solo se recalculan si algo de eso cambia.
+static var _stats_cache: Dictionary = {}
+
 func _stats(moto: MotoData) -> Dictionary:
+	var key: int = hash([moto.resource_path, SaveManager.installed.get(moto.category, {}),
+		SaveManager.tunes.get(moto.category, {}), GameSettings.track().resource_path, GameSettings.track_index])
+	if _stats_cache.has(key):
+		return _stats_cache[key]
 	var tuned: MotoData = Workshop.new(SaveManager).effective(moto)
 	var est: Dictionary = QuarterMileEstimator.estimate(tuned, GameSettings.track())
-	return {"tuned": tuned, "et": est["et"], "trap": est["trap"] * KMH, "torque": tuned.peak_torque_nm,
+	_stats_cache[key] = {"tuned": tuned, "et": est["et"], "trap": est["trap"] * KMH, "torque": tuned.peak_torque_nm,
 		"mass": tuned.mass_kg, "inv_et": 1.0 / maxf(est["et"], 0.1), "inv_mass": 1.0 / maxf(tuned.mass_kg, 1.0)}
+	return _stats_cache[key]
 
 
 func _refresh() -> void:
@@ -320,18 +330,30 @@ func _render_thumbnails() -> void:
 	cam.fov = 30
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(3.6, 1.1, 0.4), Vector3(0, 0.55, 0))
+	DirAccess.make_dir_recursive_absolute(THUMB_DIR)
 	for i in _garage.motos.size():
 		var moto: MotoData = _garage.motos[i]
+		var look: MotoLook = SaveManager.get_look(moto.category)
+		# Caché en disco: la miniatura solo se vuelve a renderizar si cambia la moto o su estética.
+		var key: String = "%s/%s_%d.png" % [THUMB_DIR, moto.resource_path.get_file().get_basename(),
+			hash([THUMB, moto.model_path, look.paint_index, look.rim_index, look.exhaust_index, look.fairing_index])]
+		if FileAccess.file_exists(key):
+			var cached := Image.load_from_file(key)
+			if cached:
+				_thumbs[i].texture = ImageTexture.create_from_image(cached)
+				continue
 		var view := MotorcycleView.new()
 		vp.add_child(view)
-		view.build(moto, SaveManager.get_look(moto.category), _garage.catalog, RIDER_SUIT)
+		view.build(moto, look, _garage.catalog, RIDER_SUIT)
 		view.position.z = -moto.wheelbase_m * 0.5
 		view.set_rider_visible(false)
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		if not is_inside_tree():
 			return
-		_thumbs[i].texture = ImageTexture.create_from_image(vp.get_texture().get_image())
+		var img := vp.get_texture().get_image()
+		img.save_png(key)
+		_thumbs[i].texture = ImageTexture.create_from_image(img)
 		vp.remove_child(view)
 		view.free()
 	vp.queue_free()
