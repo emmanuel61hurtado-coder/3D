@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bpr6l4h23gspk"
-valid=false
+uid="uid://dsv5e3rwrjpn"
+path="res://.godot/imported/halcon_1300.glb-22540c0bc5dc47fd6e76934aa55e251c.scn"
 
 [deps]
 
 source_file="res://assets/motorcycles/source/halcon_1300.glb"
+dest_files=["res://.godot/imported/halcon_1300.glb-22540c0bc5dc47fd6e76934aa55e251c.scn"]
 
 [params]
 

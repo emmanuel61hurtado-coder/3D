@@ -28,11 +28,13 @@ func attach(sim: MotoSimulation) -> void:
 		_tone = _build_tone()
 		_noise = _build_noise()
 	stream = _tone
+	bus = UserSettings.ENGINE_BUS
 	volume_db = _base_db
 	play()
 	_noise_player = AudioStreamPlayer3D.new()
 	_noise_player.stream = _noise
 	_noise_player.volume_db = -80.0
+	_noise_player.bus = UserSettings.ENGINE_BUS
 	add_child(_noise_player)
 	_noise_player.play()
 

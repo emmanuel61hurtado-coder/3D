@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c8xd2l4r3xod3"
-valid=false
+uid="uid://bdgkp5fhn6umf"
+path="res://.godot/imported/super_600.glb-ed59528637107be52ea498b83d7ce294.scn"
 
 [deps]
 
 source_file="res://assets/motorcycles/source/super_600.glb"
+dest_files=["res://.godot/imported/super_600.glb-ed59528637107be52ea498b83d7ce294.scn"]
 
 [params]
 

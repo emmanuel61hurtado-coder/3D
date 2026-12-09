@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d26qgumh577uo"
-valid=false
+uid="uid://ce2oonpjngf52"
+path="res://.godot/imported/pique_2t_115.glb-7a50f4dfe3bb6258a69e2ce037d7b10c.scn"
 
 [deps]
 
 source_file="res://assets/motorcycles/source/pique_2t_115.glb"
+dest_files=["res://.godot/imported/pique_2t_115.glb-7a50f4dfe3bb6258a69e2ce037d7b10c.scn"]
 
 [params]
 

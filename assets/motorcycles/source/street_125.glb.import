@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://qr76n83ccadw"
-valid=false
+uid="uid://noppinsv54y8"
+path="res://.godot/imported/street_125.glb-a84b22593ee2b1e8d14ad5a5760c70f4.scn"
 
 [deps]
 
 source_file="res://assets/motorcycles/source/street_125.glb"
+dest_files=["res://.godot/imported/street_125.glb-a84b22593ee2b1e8d14ad5a5760c70f4.scn"]
 
 [params]
 

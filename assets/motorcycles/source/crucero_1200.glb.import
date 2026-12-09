@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://daidqcgbrxfls"
-valid=false
+uid="uid://hpop2bpwv7ku"
+path="res://.godot/imported/crucero_1200.glb-fc3a391a4cbdcf9ca82d919e9ba5e18c.scn"
 
 [deps]
 
 source_file="res://assets/motorcycles/source/crucero_1200.glb"
+dest_files=["res://.godot/imported/crucero_1200.glb-fc3a391a4cbdcf9ca82d919e9ba5e18c.scn"]
 
 [params]
 

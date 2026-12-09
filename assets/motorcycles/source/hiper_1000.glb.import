@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cwl4jkh8t0wc1"
-valid=false
+uid="uid://vdq4ut8585a8"
+path="res://.godot/imported/hiper_1000.glb-ec20dc1100e9a6b6b9d7649a663c7283.scn"
 
 [deps]
 
 source_file="res://assets/motorcycles/source/hiper_1000.glb"
+dest_files=["res://.godot/imported/hiper_1000.glb-ec20dc1100e9a6b6b9d7649a663c7283.scn"]
 
 [params]
 

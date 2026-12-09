@@ -63,6 +63,7 @@ func _ready() -> void:
 			event = InputEventJoypadButton.new()
 			(event as InputEventJoypadButton).button_index = binding[0]
 		InputMap.action_add_event(action, event)
+	UserSettings.apply_all.call_deferred()
 
 
 func assists() -> AssistSettings:

@@ -52,7 +52,7 @@ func setup(manager: RaceManager, player: Racer, rival: Racer, config: RaceConfig
 	_splits = UITheme.label("", 22, UITheme.WHITE)
 	_splits.position = Vector2(MARGIN, 190)
 	root.add_child(_splits)
-	var controls := UITheme.label(tr("CONTROLS"), 16, UITheme.STEEL.lightened(0.4))
+	var controls := UITheme.label(UserSettings.controls_hint(), 16, UITheme.STEEL.lightened(0.4))
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, MARGIN)
 	root.add_child(controls)
 	_pause_panel = _menu_panel(root, tr("PAUSE"), [[tr("RESUME"), toggle_pause], [tr("RETRY"), retry_requested.emit], [tr("MENU"), menu_requested.emit]])
