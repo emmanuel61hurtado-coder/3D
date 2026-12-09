@@ -5,3 +5,5 @@ export/
 export_credentials.cfg
 *.zip
 modelos/
+juego/web/
+juego/windows/
