@@ -120,13 +120,13 @@ func _display_page() -> void:
 	_choice("Límite de FPS", fps_names, maxi(UserSettings.FPS_LIMITS.find(int(UserSettings.get_value("max_fps", 0))), 0),
 		func(k: int) -> void: UserSettings.set_value("max_fps", UserSettings.FPS_LIMITS[k]))
 	var scales: Array = [0.0, 0.5, 0.67, 0.77, 0.85, 1.0]
-	var scale_names: Array = ["Según calidad", "50 %", "67 %", "77 %", "85 %", "100 %"]
+	var scale_names: Array = ["Automática (dinámica)", "50 %", "67 %", "77 %", "85 %", "100 %"]
 	_choice("Resolución 3D", scale_names, maxi(scales.find(float(UserSettings.get_value("render_scale", 0.0))), 0),
 		func(k: int) -> void:
 			UserSettings.set_value("render_scale", scales[k])
 			if scales[k] == 0.0:
 				Graphics.set_profile(Graphics.profile_index))
-	_hint("Por debajo del 100 % el juego dibuja la escena 3D a menos resolución y la escala (FSR en PC): más FPS.")
+	_hint("Automática: baja la resolución del 3D solo cuando hace falta para mantener 60 FPS. Un valor fijo bajo da más FPS a costa de nitidez.")
 
 
 # ───────────── Sonido ─────────────

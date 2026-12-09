@@ -83,7 +83,9 @@ func _build_ui(moto: MotoData) -> void:
 		func() -> void: get_tree().change_scene_to_file(WORKSHOP_SCENE)))
 	items.add_child(_menu_button(4, "OPCIONES", "Pantalla, sonido y controles", false,
 		func() -> void: get_tree().change_scene_to_file("res://scenes/menus/settings.tscn")))
-	items.add_child(_menu_button(5, tr("MENU_QUIT"), "Cerrar el juego", false, func() -> void: get_tree().quit()))
+	var quit := _menu_button(5, tr("MENU_QUIT"), "Cerrar el juego", false, Callable())
+	quit.pressed.connect(_confirm_quit.bind(quit))
+	items.add_child(quit)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(gap)
@@ -179,7 +181,8 @@ func _stat(title: String, value: String) -> PanelContainer:
 func _menu_button(index: int, text: String, hint: String, highlighted: bool, action: Callable) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(380, 66)
-	b.pressed.connect(action)
+	if action.is_valid():
+		b.pressed.connect(action)
 	var fill: Color = Color(0.45, 0.03, 0.06, 0.92) if highlighted else Color(0.07, 0.08, 0.1, 0.9)
 	var normal := _plate(fill, RED if highlighted else Color(0.5, 0.52, 0.58, 0.6))
 	var hover := _plate(Color(0.62, 0.04, 0.08, 0.96), RED.lightened(0.3))
@@ -312,3 +315,21 @@ func _show_cover() -> void:
 	_cover_name.text = "%s · %s" % [track.display_name, track.surface_name]
 	if _start_hint != null:
 		_start_hint.text = track.display_name
+
+
+## Salir pide una segunda pulsación en 3 s: un clic accidental ya no cierra el juego.
+var _quit_armed: bool = false
+
+func _confirm_quit(button: Button) -> void:
+	var hint: Label = button.find_children("*", "Label", true, false)[2]
+	if _quit_armed:
+		get_tree().quit()
+		return
+	_quit_armed = true
+	hint.text = "¿Seguro? Pulsa otra vez para salir"
+	hint.add_theme_color_override("font_color", UITheme.ORANGE)
+	await get_tree().create_timer(3.0).timeout
+	if is_instance_valid(hint):
+		_quit_armed = false
+		hint.text = "Cerrar el juego"
+		hint.add_theme_color_override("font_color", MUTED)

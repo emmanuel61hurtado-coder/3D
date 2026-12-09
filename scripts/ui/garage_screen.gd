@@ -15,6 +15,7 @@ const PANEL: Color = Color(0.008, 0.012, 0.02, 0.84)
 const THUMB: Vector2i = Vector2i(320, 170)
 
 var _garage := GarageManager.new()
+var _thumbs: Array[TextureRect] = []
 var _view: MotorcycleView
 var _name_label: Label
 var _sub_label: Label
@@ -217,6 +218,7 @@ func _build_ui() -> void:
 		_cards.append(card)
 	strip.add_child(_plate_button("▶", Vector2(56, 120), func() -> void: _garage.cycle_moto(1)))
 	_show_page(0)
+	_render_thumbnails.call_deferred()
 
 
 func _show_page(i: int) -> void:
@@ -261,7 +263,7 @@ func _card(moto: MotoData) -> Button:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
 	var img := TextureRect.new()
-	img.texture = _thumbnail(moto)
+	_thumbs.append(img)
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	img.custom_minimum_size.y = 96
@@ -292,14 +294,16 @@ func _style_card(b: Button, selected: bool) -> void:
 	b.add_theme_stylebox_override("pressed", hv)
 
 
-## Miniatura de estudio: la moto real renderizada una sola vez en un mundo aparte (fondo transparente).
-func _thumbnail(moto: MotoData) -> Texture2D:
+## Miniaturas de estudio: UN solo SubViewport que renderiza las motos de una en una; cada imagen se copia
+## a una ImageTexture y la moto se libera. Antes había 21 viewports vivos con 21 motos completas y en GPUs
+## con drivers antiguos se agotaban los objetos Vulkan (VkResult -10) y el juego se cerraba.
+func _render_thumbnails() -> void:
 	var vp := SubViewport.new()
 	vp.size = THUMB
 	vp.own_world_3d = true
 	vp.transparent_bg = true
-	vp.msaa_3d = Viewport.MSAA_4X
-	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	vp.msaa_3d = Viewport.MSAA_2X
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vp)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -312,16 +316,25 @@ func _thumbnail(moto: MotoData) -> Texture2D:
 	sun.rotation_degrees = Vector3(-35, 40, 0)
 	sun.light_energy = 2.0
 	vp.add_child(sun)
-	var view := MotorcycleView.new()
-	vp.add_child(view)
-	view.build(moto, SaveManager.get_look(moto.category), _garage.catalog, RIDER_SUIT)
-	view.position.z = -moto.wheelbase_m * 0.5
-	view.set_rider_visible(false)
 	var cam := Camera3D.new()
 	cam.fov = 30
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(3.6, 1.1, 0.4), Vector3(0, 0.55, 0))
-	return vp.get_texture()
+	for i in _garage.motos.size():
+		var moto: MotoData = _garage.motos[i]
+		var view := MotorcycleView.new()
+		vp.add_child(view)
+		view.build(moto, SaveManager.get_look(moto.category), _garage.catalog, RIDER_SUIT)
+		view.position.z = -moto.wheelbase_m * 0.5
+		view.set_rider_visible(false)
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+		_thumbs[i].texture = ImageTexture.create_from_image(vp.get_texture().get_image())
+		vp.remove_child(view)
+		view.free()
+	vp.queue_free()
 
 
 func _chip(title: String, value: String) -> PanelContainer:

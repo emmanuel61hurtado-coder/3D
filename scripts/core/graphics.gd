@@ -142,3 +142,36 @@ func _aniso(level: int) -> Viewport.AnisotropicFiltering:
 		4: return Viewport.ANISOTROPY_4X
 		2: return Viewport.ANISOTROPY_2X
 	return Viewport.ANISOTROPY_DISABLED
+
+
+# ───────── Resolución dinámica ─────────
+# Con "Resolución 3D: Automática" baja la resolución interna del 3D si el juego cae de ~57 FPS durante
+# un segundo y medio, y la recupera poco a poco cuando sobra rendimiento. Mantiene los 60 FPS en GPUs
+# integradas sin tocar la interfaz (la UI se dibuja siempre a resolución nativa).
+const DYN_MIN_SCALE: float = 0.5
+var _dyn_time: float = 0.0
+var _dyn_frames: int = 0
+var _dyn_low: int = 0
+var _dyn_high: int = 0
+
+
+func _process(delta: float) -> void:
+	if profile == null or float(UserSettings.get_value("render_scale", 0.0)) > 0.0:
+		return
+	_dyn_time += delta
+	_dyn_frames += 1
+	if _dyn_time < 0.5:
+		return
+	var fps: float = _dyn_frames / _dyn_time
+	_dyn_time = 0.0
+	_dyn_frames = 0
+	var target: float = 60.0 if Engine.max_fps == 0 else minf(60.0, Engine.max_fps)
+	var vp: Viewport = get_tree().root
+	_dyn_low = _dyn_low + 1 if fps < target - 3.0 else 0
+	_dyn_high = _dyn_high + 1 if fps >= target - 1.0 else 0
+	if _dyn_low >= 3 and vp.scaling_3d_scale > DYN_MIN_SCALE:
+		vp.scaling_3d_scale = maxf(DYN_MIN_SCALE, vp.scaling_3d_scale - 0.1)
+		_dyn_low = 0
+	elif _dyn_high >= 10 and vp.scaling_3d_scale < profile.render_scale:
+		vp.scaling_3d_scale = minf(profile.render_scale, vp.scaling_3d_scale + 0.05)
+		_dyn_high = 0

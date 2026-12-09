@@ -15,6 +15,8 @@ var _hidden_in_fp: Array[Node3D] = []
 var _dash: Node3D
 var _bars_pos: Vector3
 var _tft: DashTFT
+var _mirror_on: bool = false
+var _mirror_tick: bool = false
 var _mirror_vp: SubViewport
 var _needle: Node3D
 var _speed_label: Label3D
@@ -166,12 +168,18 @@ func set_first_person(enabled: bool) -> void:
 	for node in _hidden_in_fp:
 		node.visible = not enabled
 	if _mirror_vp:
-		_mirror_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
+		_mirror_on = enabled
+		_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 func update_from(sim: MotoSimulation, start_z: float, delta: float, input: DriverInput = null, finished: bool = false) -> void:
 	position.z = start_z - sim.distance
 	telemetry.sample(sim, input, finished, delta)
+	# Retrovisores a 30 Hz: la imagen es pequeña y lejana, la mitad de coste sin diferencia visible.
+	if _mirror_on:
+		_mirror_tick = not _mirror_tick
+		if _mirror_tick:
+			_mirror_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_animator.animate(telemetry, delta)
 	_rider.animate(telemetry, _animator.pitch, delta)
 	_needle.rotation.z = lerpf(deg_to_rad(120), deg_to_rad(-120), telemetry.rpm_frac)
@@ -224,6 +232,8 @@ func enable_cockpit() -> void:
 	_mirror_vp = SubViewport.new()
 	_mirror_vp.size = Vector2i(320, 140)
 	_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_mirror_vp.positional_shadow_atlas_size = 0
+	_mirror_vp.mesh_lod_threshold = 8.0
 	add_child(_mirror_vp)
 	var rear_cam := Camera3D.new()
 	rear_cam.fov = 28.0
