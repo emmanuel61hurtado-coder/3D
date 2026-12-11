@@ -46,3 +46,7 @@ Pendiente: **Sport Motorcycle (tevy.dev, CC0, 3 LOD y piezas separadas)** — us
 ## Motocicletas Tripo (generadas con Tripo Studio HD v3.1, ~20k caras, PBR)
 Originales en `assets/motorcycles/source/tripo/*_meshopt.glb` (EXT_meshopt_compression); `tripo/convertir.ps1` los descomprime a `assets/motorcycles/source/<id>.glb`, que es lo que usan las fichas.
 Street 125, Supersport 600, Hiper 1000 RR, Halcón 1300, Crucero 1200 y Pique 115 2T (nueva, pique colombiano).
+
+## Drag 2T Pro (realista) — `assets/motorcycles/modular/d2r_drag_real.glb`
+Base: "Enduro Motorcycle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
+Modificado (convertido a drag: plásticos/luces eliminados, llantas 17" con neumáticos de calle, chasis azul, horquilla dorada, montajes modulares).
