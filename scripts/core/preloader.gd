@@ -15,11 +15,11 @@ var total: int = 0
 
 
 func _ready() -> void:
-	for p in GameSettings.MOTO_PATHS:
-		var m: MotoData = load(p)
-		for path in [m.model_path, m.rival_model_path]:
-			if not path.is_empty():
-				_queue.append(path)
+	# Solo la moto elegida: precargar las 18 agotaba la VRAM (VkResult -10) en GPUs AMD.
+	var m: MotoData = GameSettings.selected_moto()
+	for path in [m.model_path, m.rival_model_path]:
+		if not path.is_empty():
+			_queue.append(path)
 	for r in ROOTS:
 		_scan(r)
 	total = _queue.size()

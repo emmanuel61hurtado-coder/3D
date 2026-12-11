@@ -10,7 +10,16 @@ const MOTO_PATHS: PackedStringArray = [
 	"res://data/motorcycles/super_600.tres",
 	"res://data/motorcycles/hiper_1000.tres",
 	"res://data/motorcycles/crucero_1200.tres",
-	"res://data/motorcycles/halcon_1300.tres"]
+	"res://data/motorcycles/halcon_1300.tres",
+	"res://data/motorcycles/v_brisa_150.tres",
+	"res://data/motorcycles/v_clasica_350.tres",
+	"res://data/motorcycles/v_cumbre_450.tres",
+	"res://data/motorcycles/v_corsario_900.tres",
+	"res://data/motorcycles/v_furia_800.tres",
+	"res://data/motorcycles/v_vertice_1000.tres",
+	"res://data/motorcycles/v_bravo_1600.tres",
+	"res://data/motorcycles/v_andes_1700.tres",
+	"res://data/motorcycles/v_diablo_1800.tres"]
 const CATALOG_PATH: String = "res://data/customization/catalog.tres"
 const RACE_PATHS: PackedStringArray = ["res://data/races/eighth_mile.tres", "res://data/races/quarter_mile.tres"]
 const DRIVING_MODES: PackedStringArray = ["professional", "intermediate", "simplified"]

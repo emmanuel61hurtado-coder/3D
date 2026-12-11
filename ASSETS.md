@@ -50,3 +50,11 @@ Street 125, Supersport 600, Hiper 1000 RR, Halcón 1300, Crucero 1200 y Pique 11
 ## Drag 2T Pro (realista) — `assets/motorcycles/modular/d2r_drag_real.glb`
 Base: "Enduro Motorcycle" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
 Modificado (convertido a drag: plásticos/luces eliminados, llantas 17" con neumáticos de calle, chasis azul, horquilla dorada, montajes modulares).
+
+## Motos realistas vinish.dev — `assets/motorcycles/vinish/*.glb`
+Modelos de https://vinish.dev/free-3d-models/motorcycles, licencia CC BY 4.0 (crédito obligatorio):
+"Scooter", "Vintage Motorcycle", "Enduro Motorcycle", "Cafe Racer", "Street Motorcycle", "Sport Motorcycle",
+"Cruiser Motorcycle", "Touring Motorcycle" y "Chopper" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
+Modificados: orientados a +Y, sin caballete, decimados (~45 % cuerpo / 70 % ruedas), ruedas en montajes giratorios,
+pintura principal renombrada Paint_Main_* para el taller. Nombres en el juego ficticios (Brisa, Clásica, Cumbre,
+Corsario, Furia, Vértice, Bravo, Andes, Diablo).
