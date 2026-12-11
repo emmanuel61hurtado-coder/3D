@@ -347,8 +347,11 @@ func _render_thumbnails() -> void:
 		view.build(moto, look, _garage.catalog, RIDER_SUIT)
 		view.position.z = -moto.wheelbase_m * 0.5
 		view.set_rider_visible(false)
-		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		# Dos fotogramas: el primero puede salir antes de que la malla y sus texturas estén en la GPU.
 		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		if not is_inside_tree():
 			return
 		var img := vp.get_texture().get_image()

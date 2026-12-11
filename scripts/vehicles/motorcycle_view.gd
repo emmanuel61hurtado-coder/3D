@@ -56,6 +56,10 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 	var suit := _mat(rider_color, 0.0, 0.75)
 	var glass := _mat(Color(0.1, 0.12, 0.15, 0.45), 0.0, 0.05)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if moto.modular:
+		_build_modular(moto, suit, dark, glass)
+		apply_look(look, catalog)
+		return
 	if not moto.model_path.is_empty():
 		_build_model(moto, moto.rival_model_path if rival_variant and not moto.rival_model_path.is_empty() else moto.model_path, dark, suit, glass)
 		apply_look(look, catalog)
@@ -151,7 +155,56 @@ func _build_model(moto: MotoData, path: String, dark: StandardMaterial3D, suit: 
 	_rider_and_dash(bars, seat + Vector3(0, 0.06, 0), suit, dark, glass)
 
 
+## Moto modular de Blender: cada pieza es un nodo propio colgado de su montaje (D2T_MOUNT_*).
+## El eje trasero queda en el origen de _body; las piezas de cada rueda pasan a un nodo que gira.
+func _build_modular(moto: MotoData, suit: StandardMaterial3D, dark: StandardMaterial3D, glass: StandardMaterial3D) -> void:
+	var scene: Node3D = (load(moto.model_path) as PackedScene).instantiate()
+	var rear: Node3D = scene.find_child("*_MOUNT_RearWheelMount", true, false)
+	var front: Node3D = scene.find_child("*_MOUNT_FrontWheelMount", true, false)
+	var offset: Vector3 = -_local_to(scene, rear)
+	scene.position = offset
+	_body.add_child(scene)
+	for mount in [rear, front]:
+		var wheel := Node3D.new()
+		wheel.position = _local_to(scene, mount) + offset
+		(_pivot if mount == rear else _body).add_child(wheel)
+		for part in mount.get_children():
+			part.reparent(wheel, false)
+		_wheels.append(wheel)
+	# Pintura principal recoloreable desde la estética del garaje.
+	var found := false
+	for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i)
+			if mat and mat.resource_name.contains("Paint_Main"):
+				if not found:
+					found = true
+					_livery = (mat as BaseMaterial3D).albedo_color
+					_paint.albedo_color = _livery
+					_paint.metallic = (mat as BaseMaterial3D).metallic
+					_paint.roughness = (mat as BaseMaterial3D).roughness
+				m.set_surface_override_material(i, _paint)
+	_contact_shadow(moto.wheelbase_m)
+	var bar: Node3D = scene.find_child("*_MOUNT_HandlebarMount", true, false)
+	var seat: Node3D = scene.find_child("*_MOUNT_SeatMount", true, false)
+	_grip_half_width = 0.29
+	_rider_and_dash(_local_to(scene, bar) + offset, _local_to(scene, seat) + offset + Vector3(0, 0.06, 0), suit, dark, glass)
+
+
+func _local_to(root: Node3D, n: Node3D) -> Vector3:
+	var t := Transform3D.IDENTITY
+	var cur: Node = n
+	while cur and cur != root:
+		t = (cur as Node3D).transform * t
+		cur = cur.get_parent()
+	return t.origin
+
+
 func apply_look(look: MotoLook, catalog: CustomizationCatalog) -> void:
+	if _moto.modular:
+		_paint.albedo_color = _livery if look.paint_index == 0 else catalog.paint(look)
+		return
 	if _model_material:
 		_model_material.set_shader_parameter("paint_color", catalog.paint(look))
 		_model_material.set_shader_parameter("paint_amount", 1.0 if _moto.paintable and look.paint_index > 0 else 0.0)

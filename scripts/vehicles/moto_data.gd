@@ -6,7 +6,8 @@ extends Resource
 @export var category: StringName = &""
 @export_group("Modelo 3D")
 @export_file("*.glb", "*.gltf") var model_path: String = ""   ## vacío = geometría procedural provisional
-@export_file("*.glb", "*.gltf") var rival_model_path: String = ""   ## variante visual para el rival (misma física)
+@export_file("*.glb", "*.gltf") var rival_model_path: String = ""
+@export var modular: bool = false   ## GLB de Blender con piezas sueltas y montajes D2T_MOUNT_* (no una sola malla)   ## variante visual para el rival (misma física)
 @export var paintable: bool = false                           ## el modelo tiene paneles pintados recoloreables
 @export_group("Ficha técnica")
 @export var displacement_cc: int = 0
