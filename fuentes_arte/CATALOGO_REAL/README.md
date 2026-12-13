@@ -6,7 +6,7 @@ Proyecto aislado del catálogo anterior (RX_QM). Se trabaja una moto cada vez, e
 |---|---|---|
 | 1 | Yamaha MT-09 (2024) | ✅ entregada: [ficha](bikes/mt09/FICHA.md) |
 | 2 | Yamaha YZF-R1M (2025) | ✅ entregada: [ficha](bikes/r1m/FICHA.md) |
-| 3 | Ducati Panigale V4 | pendiente |
+| 3 | Ducati Panigale V4 (2025) | ✅ entregada: [ficha](bikes/panigale_v4/FICHA.md) |
 | 4 | BMW R 1200 S | pendiente |
 | 5 | Yamaha DT 125 | pendiente |
 | 6 | Suzuki AX 100 | pendiente |
@@ -39,6 +39,7 @@ Proyecto aislado del catálogo anterior (RX_QM). Se trabaja una moto cada vez, e
 
   Hereda de `RX_QM/rxq_bike.Bike` la horquilla, el manillar, neumáticos y llantas, la cadena y el depósito. Ninguna medida está escrita en el código: toda la forma sale de la ficha.
 - **`core/cr_sport.py` — carenado integral.** Módulo de superdeportiva (`SportBike`): cúpula, parabrisas, toma de aire con faros LED, carenados laterales e inferiores, quilla y alerones. Se elige con `kind="sport"` en la ficha.
+- **`core/cr_v4.py` — motor V4 portante.** `VBike`: V4 a 90° con dos bancadas, «Front Frame» atornillado a las culatas, basculante que pivota en el cárter y escape con la bancada trasera bajando por el lado derecho. Se elige con `kind="v4"`.
 - **`core/cr_geom.py` — geometría.** Funciones para barridos de sección superelíptica, lofts y paneles de carrocería.
 - **`core/cr_mats.py` — materiales.** PBR de moto moderna (fundición, mecanizado, fibra de carbono, LED, radiador…) sobre los de `rxq_mats`.
 - **`core/cr_export.py` — exportación.** Genera el GLB para Godot: las piezas de cada rueda cuelgan de su montaje y los materiales se aplanan para glTF.
