@@ -2,21 +2,21 @@ extends Node3D
 ## Prueba de integración de las motos RXQ: las construye con MotorcycleView (igual que el garaje),
 ## comprueba ruedas, montajes y pintura, y guarda una captura en user://rxq_test.png.
 
-const IDS := ["rx_qm", "cafe_250", "scrambler_400", "bobber_1200", "enduro_250", "naked_600", "pique_4t_150", "street_125", "motard_450", "tracker_500"]
+const IDS := ["cr_mt09", "rx_qm", "cafe_250", "scrambler_400", "bobber_1200", "enduro_250", "naked_600", "pique_4t_150", "street_125", "motard_450", "tracker_500"]
 
 
 func _ready() -> void:
 	var catalog: CustomizationCatalog = load(GameSettings.CATALOG_PATH)
 	var ok := 0
 	for i in IDS.size():
-		var path := "res://data/motorcycles/rxq_%s.tres" % IDS[i]
+		var path := "res://data/motorcycles/%s.tres" % (IDS[i] if IDS[i].begins_with("cr_") else "rxq_" + IDS[i])
 		var moto: MotoData = load(path)
 		if moto == null:
 			push_error("No carga " + path)
 			continue
 		var v := MotorcycleView.new()
 		add_child(v)
-		v.position = Vector3((i % 5) * 2.2 - 4.4, 0, (i / 5) * 2.6)
+		v.position = Vector3((i % 6) * 2.2 - 5.5, 0, (i / 6) * 2.6)
 		v.rotation_degrees.y = 90
 		v.build(moto, MotoLook.new(), catalog, Color(0.1, 0.1, 0.12))
 		var w: Array = v._wheels
