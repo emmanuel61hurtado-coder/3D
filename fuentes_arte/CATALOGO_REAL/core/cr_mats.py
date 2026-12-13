@@ -80,7 +80,7 @@ def make_modern(pal, tank_cfg, tag):
         MAT[k] = MAT['wheel']
     MAT['tank_livery'] = MAT['paint'] if P.get('livery', 'none') == 'none' else MAT['tank_livery']
     MAT['gold_anod'] = pbr(f"MAT_{tag}_Anodized_Gold", (0.80, 0.55, 0.16), 1.0, 0.24, rvar=0.03, scratches=0.02)
-    MAT['alu_brushed'] = pbr(f"MAT_{tag}_Aluminium_Brushed", (0.66, 0.67, 0.69), 1.0, 0.24, coat=0.6, coat_rough=0.05,
+    MAT['alu_brushed'] = pbr(f"MAT_{tag}_Aluminium_Brushed", (0.62, 0.63, 0.65), 1.0, 0.34, coat=0.5, coat_rough=0.08,
                              rvar=0.025)
     MAT['screen_tint'] = pbr(f"MAT_{tag}_Windscreen_Smoked", (0.06, 0.065, 0.07), 0.0, 0.02, spec=0.5)
     MAT['screen_tint'].node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.85
