@@ -20,7 +20,9 @@ def build(bid):
     mx = P['max_rpm']
     pts = ", ".join(f"Vector2({rpm / mx:.4f}, {nm / peak:.4f}), 0.0, 0.0, 0, 0" for rpm, nm in P['torque_nm'])
     rR = C['r_rim'] * 0.0254 / 2 + C['r_h']
-    final = P['primary_ratio'] * P['rear_sprocket'] / P['front_sprocket']
+    # transmisión secundaria: cadena (corona/piñón) o cardán (relación oficial del grupo cónico)
+    sec = P['secondary_ratio'] if 'secondary_ratio' in P else P['rear_sprocket'] / P['front_sprocket']
+    final = P['primary_ratio'] * sec
     gears = ", ".join(f"{g:.3f}" for g in P['gear_ratios'])
     L = []
     L.append('[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]')
