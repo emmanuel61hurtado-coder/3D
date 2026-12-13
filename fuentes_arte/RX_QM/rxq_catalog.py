@@ -1,0 +1,133 @@
+# Catálogo de diseño — fichas de cada moto (geometría + mecánica + paleta).
+# Medidas en metros. Neumáticos: h = altura del flanco, w = ancho de sección.
+
+BIKES = {
+    # 1 — Pique 2T de cuarto de milla (referencia del usuario)
+    "rx_qm": dict(
+        label="RX Cuarto de Milla", kind="Drag 2T", cc=115,
+        cfg=dict(),
+        pal=dict(),
+    ),
+    # 2 — Café racer 4T monocilíndrica
+    "cafe_250": dict(
+        label="Corsario 250", kind="Café racer 4T", cc=249,
+        cfg=dict(wb=1.34, rake=25.0, f_rim=18, f_h=0.072, f_w=0.085, r_rim=18, r_h=0.081, r_w=0.105, f_blocks=32, r_blocks=34,
+                 head_z=1.00, fork='conv', fork_x=0.09, engine='4t', eng_z=0.36, eng_dy=0.27, pivot_z=0.375, swing=0.50,
+                 rear='twin', exhaust='megaphone', seat='cafe', seat_y0=0.06, seat_y1=0.585, bars='clipon', light='round',
+                 rail_z=0.855, sj_y=0.64, tail_y=-0.13, tail_z=0.845, f_fender='low',
+                 tank=dict(y0=0.57, y1=1.07, top=[0.94, 0.995, 1.03, 1.04, 1.03, 0.995], wid=[0.09, 0.124, 0.14, 0.144, 0.128, 0.088],
+                           drop=0.06), letter="CORSARIO", intake='stack', disc_f=0.14),
+        pal=dict(paint=(0.012, 0.10, 0.045), stripe1=(0.80, 0.74, 0.58), stripe2=(0.72, 0.50, 0.16), frame=(0.018, 0.018, 0.02),
+                 fork_outer='alu_polish', fork_inner='chrome', rim='alu_polish', spoke='chrome', hub='alu_polish', spring=(0.85, 0.85, 0.85),
+                 shock_body='chrome', chain='steel_dark', seat=(0.075, 0.036, 0.016), caliper='alu_black', carrier='alu_machined',
+                 clamp='alu_polish', bar='alu_black', decal='decal_gold'),
+    ),
+    # 3 — Scrambler 4T 400
+    "scrambler_400": dict(
+        label="Cumbre 400 Scrambler", kind="Scrambler 4T", cc=399,
+        cfg=dict(wb=1.42, rake=26.5, f_rim=19, f_h=0.085, f_w=0.095, f_tread='knobby', f_blocks=26, r_rim=17, r_h=0.094, r_w=0.125,
+                 r_tread='knobby', r_blocks=24, head_z=1.05, fork='conv', fork_x=0.095, gaiters=True, engine='4t', eng_s=1.08,
+                 eng_z=0.41, eng_dy=0.28, pivot_z=0.41, swing=0.54, rear='twin', exhaust='upswept', seat='bench', seat_y0=-0.15,
+                 seat_y1=0.59, bars='flat', light='round', rail_z=0.895, sj_y=0.665, tail_y=-0.14, tail_z=0.885, f_fender='high',
+                 tank=dict(y0=0.61, y1=1.05, top=[0.97, 1.03, 1.06, 1.07, 1.06, 1.03], wid=[0.09, 0.13, 0.148, 0.15, 0.13, 0.09], drop=0.06),
+                 letter="CUMBRE", disc_f=0.13),
+        pal=dict(paint=(0.62, 0.13, 0.012), stripe1=(0.85, 0.83, 0.78), stripe2=(0.02, 0.02, 0.02), frame=(0.018, 0.018, 0.02),
+                 fork_outer='alu_black', fork_inner='chrome', rim='alu_black', spoke='chrome', hub='alu_polish', spring=(0.85, 0.55, 0.03),
+                 shock_body='alu_black', chain='steel_dark', seat=(0.05, 0.042, 0.035), caliper='alu_black', carrier='alu_black',
+                 decal='decal_gold'),
+    ),
+    # 4 — Bobber V-twin 1200
+    "bobber_1200": dict(
+        label="Diablo 1200 Bobber", kind="Bobber V-twin", cc=1202,
+        cfg=dict(wb=1.58, rake=31.0, f_rim=16, f_h=0.098, f_w=0.13, f_tread='cruiser', f_blocks=40, r_rim=16, r_h=0.103, r_w=0.15,
+                 r_tread='cruiser', r_blocks=40, head_z=0.93, fork='conv', fork_x=0.112, engine='vtwin', eng_z=0.30, eng_dy=0.31,
+                 pivot_z=0.335, swing=0.50, rear='twin', exhaust='dragpipes', seat='solo', seat_y0=0.30, seat_y1=0.70, bars='ape',
+                 light='round', rail_z=0.72, sj_y=0.78, tail_y=-0.10, tail_z=0.68, rail_w=0.11, f_fender='low', r_fender='low',
+                 tank=dict(y0=0.76, y1=1.13, top=[0.86, 0.915, 0.945, 0.955, 0.945, 0.915], wid=[0.07, 0.10, 0.115, 0.12, 0.11, 0.08], drop=0.03),
+                 letter="DIABLO", disc_f=0.15, disc_r=0.14, intake='none'),
+        pal=dict(paint=(0.008, 0.008, 0.009), stripe1=(0.75, 0.52, 0.17), stripe2=(0.80, 0.74, 0.58), frame=(0.012, 0.012, 0.013),
+                 fork_outer='chrome', fork_inner='chrome', rim='chrome', spoke='chrome', hub='chrome', spring=(0.9, 0.9, 0.9),
+                 shock_body='chrome', chain='steel_dark', seat=(0.09, 0.045, 0.02), caliper='alu_black', carrier='alu_black',
+                 clamp='chrome', bar='chrome', decal='decal_gold', headlight_shell='chrome'),
+    ),
+    # 5 — Enduro 2T 250
+    "enduro_250": dict(
+        label="Raptor 250 Enduro 2T", kind="Enduro 2T", cc=249,
+        cfg=dict(wb=1.47, rake=27.0, f_rim=21, f_h=0.085, f_w=0.08, f_tread='knobby', f_blocks=26, r_rim=18, r_h=0.10, r_w=0.11,
+                 r_tread='knobby', r_blocks=24, head_z=1.18, fork='usd', fork_x=0.088, engine='2t', eng_z=0.45, eng_dy=0.265,
+                 pivot_z=0.46, swing=0.58, rear='mono', exhaust='mx', seat='enduro', seat_y0=-0.21, seat_y1=0.74, bars='mx',
+                 light='none', plate=True, rail_z=0.965, sj_y=0.70, tail_y=-0.22, tail_z=0.99, f_fender='high', r_fender='high',
+                 tank=dict(y0=0.66, y1=1.03, top=[1.03, 1.08, 1.11, 1.12, 1.11, 1.08], wid=[0.09, 0.13, 0.15, 0.15, 0.13, 0.09], drop=0.07),
+                 letter="RAPTOR", disc_f=0.13, disc_r=0.11),
+        pal=dict(paint=(0.55, 0.018, 0.015), stripe1=(0.85, 0.85, 0.83), stripe2=(0.02, 0.02, 0.02), frame=(0.30, 0.30, 0.32),
+                 fork_outer='gold', fork_inner='dlc', rim='alu_black', spoke='zinc', hub='alu_black', spring=(0.85, 0.6, 0.02),
+                 shock_body='alu_black', chain='chain_gold', seat=(0.016, 0.016, 0.017), plastic=(0.82, 0.82, 0.80),
+                 swingarm='alu_polish', decal='decal_gold'),
+    ),
+    # 6 — Naked deportiva 4T 600
+    "naked_600": dict(
+        label="Nervio 600 Naked", kind="Naked 4T", cc=599,
+        cfg=dict(wb=1.42, rake=24.5, f_rim=17, f_h=0.07, f_w=0.12, f_blocks=26, r_rim=17, r_h=0.099, r_w=0.18, r_blocks=22,
+                 wheels='cast', head_z=1.00, fork='usd', fork_x=0.10, engine='4t', eng_s=1.12, eng_z=0.385, eng_dy=0.27,
+                 pivot_z=0.40, swing=0.56, rear='mono', exhaust='megaphone', seat='bench', seat_y0=-0.06, seat_y1=0.585,
+                 bars='flat', light='round', rail_z=0.865, sj_y=0.64, tail_y=-0.12, tail_z=0.915, f_fender='low',
+                 tank=dict(y0=0.59, y1=1.06, top=[0.955, 1.015, 1.05, 1.06, 1.05, 1.005], wid=[0.09, 0.14, 0.16, 0.165, 0.145, 0.10], drop=0.07),
+                 letter="NERVIO", disc_f=0.15, disc_r=0.11),
+        pal=dict(paint=(0.05, 0.055, 0.06), stripe1=(0.85, 0.30, 0.02), stripe2=(0.85, 0.85, 0.83), frame=(0.45, 0.02, 0.015),
+                 fork_outer='gold', fork_inner='dlc', rim='rim_black', hub='rim_black', spring=(0.85, 0.5, 0.02), shock_body='alu_black',
+                 chain='chain_gold', seat=(0.016, 0.016, 0.017), swingarm='alu_polish', carrier='gold', caliper='caliper_red'),
+    ),
+    # 7 — Pique 4T de competencia
+    "pique_4t_150": dict(
+        label="Látigo 150 Pique 4T", kind="Drag 4T", cc=149,
+        cfg=dict(wb=1.55, swing=0.70, engine='4t', eng_z=0.34, eng_dy=0.27, exhaust='megaphone', intake='stack', r_tread='slick',
+                 r_h=0.076, r_w=0.10, sj_y=0.83, rail_z=0.86, tail_y=-0.14, tail_z=0.83, seat='drag', seat_y0=-0.17, seat_y1=0.79,
+                 tank=dict(y0=0.78, y1=1.24, top=[0.93, 0.99, 1.02, 1.03, 1.02, 0.985], wid=[0.085, 0.12, 0.14, 0.145, 0.13, 0.09], drop=0.06),
+                 head_z=0.985, letter="LATIGO", rear='mono'),
+        pal=dict(paint=(0.42, 0.008, 0.01), stripe1=(0.85, 0.85, 0.85), stripe2=(0.55, 0.55, 0.58), frame=(0.55, 0.55, 0.58),
+                 fork_outer='alu_black', fork_inner='gold', rim='alu_polish', spoke='chrome', hub='alu_polish', spring=(0.02, 0.2, 0.62),
+                 shock_body='alu_black', chain='chain_gold', seat=(0.016, 0.016, 0.017), swingarm='alu_polish', carrier='alu_machined',
+                 decal='decal_gold'),
+    ),
+    # 9 — Supermotard 4T 450 (base enduro con rines 17" de asfalto)
+    "motard_450": dict(
+        label="Filo 450 Supermotard", kind="Supermotard 4T", cc=449,
+        cfg=dict(wb=1.45, rake=26.0, f_rim=17, f_h=0.07, f_w=0.12, f_blocks=26, r_rim=17, r_h=0.085, r_w=0.15, r_blocks=22,
+                 wheels='spoke', head_z=1.14, fork='usd', fork_x=0.09, engine='4t', eng_s=1.0, eng_z=0.43, eng_dy=0.265,
+                 pivot_z=0.45, swing=0.57, rear='mono', exhaust='upswept', seat='enduro', seat_y0=-0.2, seat_y1=0.73, bars='mx',
+                 light='none', plate=True, rail_z=0.95, sj_y=0.70, tail_y=-0.21, tail_z=0.975, f_fender='high', r_fender='high',
+                 tank=dict(y0=0.66, y1=1.03, top=[1.02, 1.07, 1.10, 1.11, 1.10, 1.07], wid=[0.09, 0.13, 0.15, 0.15, 0.13, 0.09], drop=0.07),
+                 letter="FILO", disc_f=0.16, disc_r=0.11),
+        pal=dict(paint=(0.75, 0.30, 0.01), stripe1=(0.02, 0.02, 0.02), stripe2=(0.85, 0.85, 0.83), frame=(0.02, 0.02, 0.022),
+                 fork_outer='gold', fork_inner='dlc', rim='alu_black', spoke='zinc', hub='alu_polish', spring=(0.02, 0.02, 0.02),
+                 shock_body='gold', chain='chain_gold', seat=(0.016, 0.016, 0.017), plastic=(0.75, 0.30, 0.01),
+                 swingarm='alu_polish', caliper='caliper_red', carrier='gold'),
+    ),
+    # 10 — Flat tracker 4T 500 (óvalo de tierra)
+    "tracker_500": dict(
+        label="Óvalo 500 Tracker", kind="Flat tracker 4T", cc=499,
+        cfg=dict(wb=1.43, rake=25.5, f_rim=19, f_h=0.08, f_w=0.10, f_tread='knobby', f_blocks=34, r_rim=19, r_h=0.085, r_w=0.12,
+                 r_tread='knobby', r_blocks=34, head_z=1.02, fork='conv', fork_x=0.095, engine='4t', eng_s=1.1, eng_z=0.39,
+                 eng_dy=0.275, pivot_z=0.40, swing=0.55, rear='twin', exhaust='upswept', seat='enduro', seat_y0=-0.16,
+                 seat_y1=0.62, bars='mx', light='none', plate=True, rail_z=0.88, sj_y=0.66, tail_y=-0.17, tail_z=0.92,
+                 tank=dict(y0=0.61, y1=1.03, top=[0.95, 1.005, 1.04, 1.05, 1.04, 1.005], wid=[0.085, 0.12, 0.138, 0.142, 0.125, 0.085], drop=0.06),
+                 letter="OVALO", disc_f=0.13, disc_r=0.11),
+        pal=dict(paint=(0.80, 0.62, 0.02), stripe1=(0.02, 0.02, 0.02), stripe2=(0.85, 0.85, 0.83), frame=(0.02, 0.02, 0.022),
+                 fork_outer='alu_black', fork_inner='chrome', rim='alu_black', spoke='chrome', hub='alu_black', spring=(0.85, 0.85, 0.85),
+                 shock_body='alu_black', chain='steel_dark', seat=(0.016, 0.016, 0.017), plastic=(0.85, 0.85, 0.83),
+                 carrier='alu_black', caliper='alu_black'),
+    ),
+    # 8 — Urbana 4T 125 (trabajo)
+    "street_125": dict(
+        label="Brisa 125 Urbana", kind="Urbana 4T", cc=124,
+        cfg=dict(wb=1.29, rake=27.0, f_rim=18, f_h=0.07, f_w=0.07, r_rim=18, r_h=0.075, r_w=0.08, f_blocks=30, r_blocks=30,
+                 head_z=1.01, fork='conv', fork_x=0.078, engine='4t', eng_s=0.95, eng_z=0.35, eng_dy=0.26, pivot_z=0.37, swing=0.48,
+                 rear='twin', exhaust='megaphone', seat='bench', seat_y0=-0.2, seat_y1=0.585, bars='flat', light='round',
+                 rail_z=0.86, sj_y=0.62, tail_y=-0.2, tail_z=0.86, f_fender='low', r_fender='low', disc_f=0.12,
+                 tank=dict(y0=0.56, y1=1.02, top=[0.94, 0.99, 1.02, 1.03, 1.02, 0.99], wid=[0.085, 0.12, 0.135, 0.14, 0.125, 0.085], drop=0.06),
+                 letter="BRISA"),
+        pal=dict(paint=(0.48, 0.015, 0.012), stripe1=(0.85, 0.85, 0.83), stripe2=(0.02, 0.02, 0.02), frame=(0.018, 0.018, 0.02),
+                 fork_outer='alu_polish', fork_inner='chrome', rim='chrome', spoke='chrome', hub='alu_polish', spring=(0.9, 0.9, 0.9),
+                 shock_body='chrome', chain='steel_dark', seat=(0.016, 0.016, 0.017), caliper='alu_black', carrier='alu_black'),
+    ),
+}
