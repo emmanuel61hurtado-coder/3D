@@ -3,8 +3,8 @@
 import bpy, sys, importlib, time
 ROOT = r"C:\3d\blender_motos\CATALOGO_REAL"
 sys.path[:0] = [ROOT + r"\core", ROOT + r"\specs", r"C:\3d\blender_motos\RX_QM"]
-import rxq_lib, rxq_mats, rxq_bike, rxq_studio, cr_geom, cr_mats, cr_modern, cr_sport, cr_export
-for m in (rxq_lib, rxq_mats, rxq_bike, rxq_studio, cr_geom, cr_mats, cr_modern, cr_sport, cr_export):
+import rxq_lib, rxq_mats, rxq_bike, rxq_studio, cr_geom, cr_mats, cr_modern, cr_sport, cr_v4, cr_export
+for m in (rxq_lib, rxq_mats, rxq_bike, rxq_studio, cr_geom, cr_mats, cr_modern, cr_sport, cr_v4, cr_export):
     importlib.reload(m)
 from mathutils import Vector as V
 
@@ -23,7 +23,7 @@ root = rxq_lib.new_col(f"{TAG}_MODEL", sc.collection)
 cfg = {**spec['cfg'], 'lod': lod}
 tank_cfg = {**rxq_bike.DEFAULT['tank'], **cfg.get('tank', {})}
 MAT = cr_mats.make_modern(spec['pal'], tank_cfg, TAG)
-KIND = {'modern': cr_modern.ModernBike, 'sport': cr_sport.SportBike}
+KIND = {'modern': cr_modern.ModernBike, 'sport': cr_sport.SportBike, 'v4': cr_v4.VBike}
 bike = KIND[spec.get('kind', 'modern')](cfg, MAT, root, TAG)
 parts = bike.build()
 

@@ -150,13 +150,16 @@ class SportBike(ModernBike):
                 add_cyl(bm, 0.0065, 0.0012, 16, frame(p - V((s * 0.0025, 0, 0)), V((s, 0, 0))))
         self.put("BDY_FairingFasteners_001", bm, "CARROCERIA", "titanium")
         # rejillas de las salidas de aire laterales
-        bm = bmesh.new()
+        bm, bmv = bmesh.new(), bmesh.new()
         for (y0, z0), (y1, z1), x, nslat in fa.get('vents', []):
             for s in (-1, 1):
+                a, b = V((s * x, y0, z0)), V((s * x, y1, z1))
+                add_box(bmv, (0.003, (b - a).length + 0.03, 0.062), frame((a + b) / 2 - V((s * 0.002, 0, 0)), b - a, X), 0.012, 3)
                 for k in range(nslat):
                     t = (k + 0.5) / nslat
                     p = V((s * x, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t))
-                    add_box(bm, (0.004, 0.012, 0.05), frame(p, V((0, 0.35, 1)).normalized(), X), 0.0012)
+                    add_box(bm, (0.006, 0.008, 0.052), frame(p + V((s * 0.001, 0, 0)), V((0, 0.35, 1)).normalized(), X), 0.0015)
+        self.put("BDY_SideVentOpening_001", bmv, "CARROCERIA", "black_plastic")
         self.put("BDY_SideVentSlats_001", bm, "CARROCERIA", "plastic_matte")
         # alerones (winglets) de doble plano a los costados de la cúpula
         wl = fa.get('winglets')
@@ -186,14 +189,16 @@ class SportBike(ModernBike):
         nose = fa['nose']
         tip_y = max(s[0] for s in nose)
         # toma de aire dinámica central (boca + rejilla + conducto)
+        # una toma central (x = 0) o dos simétricas (x > 0), cada una con su conducto y rejilla
         it = fa['intake']
-        ic = V((0, it['y'], it['z']))
         bm, bmg = bmesh.new(), bmesh.new()
-        rsweep(bm, [ic - V((0, it['depth'], 0)), ic - V((0, it['depth'] * 0.5, 0)), ic],
-               [(it['w'] * 0.8, it['h'] * 0.8), (it['w'] * 0.95, it['h'] * 0.95), (it['w'], it['h'])],
-               up=(0, 0, 1), n=self.seg(32, 16), ex=0.45, ez=0.55, sub=4, caps=False)
+        for s in ((-1, 1) if it.get('x', 0.0) > 0 else (1,)):
+            ic = V((s * it.get('x', 0.0), it['y'], it['z']))
+            rsweep(bm, [ic - V((0, it['depth'], 0)), ic - V((0, it['depth'] * 0.5, 0)), ic],
+                   [(it['w'] * 0.8, it['h'] * 0.8), (it['w'] * 0.95, it['h'] * 0.95), (it['w'], it['h'])],
+                   up=(0, 0, 1), n=self.seg(32, 16), ex=0.45, ez=0.55, sub=4, caps=False)
+            add_box(bmg, (it['w'] * 1.6, 0.003, it['h'] * 1.5), M.Translation(ic - V((0, it['depth'] * 0.85, 0))), 0.008, 2)
         self.put("BDY_RamAirDuct_001", bm, "CARROCERIA", "black_plastic")
-        add_box(bmg, (it['w'] * 1.6, 0.003, it['h'] * 1.5), M.Translation(ic - V((0, it['depth'] * 0.85, 0))), 0.008, 2)
         self.put("BDY_RamAirMesh_001", bmg, "CARROCERIA", "radiator_core")
         # faros LED principales en la toma (proyector + bisel + LED)
         bm, bmb, bml = bmesh.new(), bmesh.new(), bmesh.new()

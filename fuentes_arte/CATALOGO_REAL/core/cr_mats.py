@@ -48,12 +48,13 @@ def make_modern(pal, tank_cfg, tag):
     ALIAS = ('fork_outer', 'fork_inner', 'clamp', 'bar', 'rim', 'hub', 'spoke', 'carrier', 'caliper', 'swingarm',
              'shock_body', 'sprocket', 'chain', 'decal', 'headlight_shell')
     late = {k: P[k] for k in ALIAS if isinstance(P.get(k), str) and P[k] in MODERN_ONLY}
-    MAT = rxq_mats.make_bike({**P, **{k: 'alu_black' for k in late}}, tank_cfg, tag)
+    base_alias = {k: 'alu_black' for k in ALIAS if k in late or P.get(k) == 'cast'}   # 'cast' = basculante fundido propio
+    MAT = rxq_mats.make_bike({**P, **base_alias}, tank_cfg, tag)
     MAT['frame'] = pbr(f"MAT_{tag}_Frame_CastAlu_Painted", P['frame'], 0.72, 0.38, coat=0.35, coat_rough=0.22,
                        rvar=0.06, bump=0.05, bscale=650, bdist=0.0003)
     MAT['subframe'] = pbr(f"MAT_{tag}_Subframe", P.get('subframe', (0.012, 0.012, 0.013)), 0.35, 0.52, bump=0.06, bscale=700)
     MAT['swingarm'] = pbr(f"MAT_{tag}_Swingarm_CastAlu", P.get('swingarm_col', (0.56, 0.57, 0.59)), 1.0, 0.34,
-                          rvar=0.08, bump=0.07, bscale=900, bdist=0.00025, scratches=0.04) \
+                          rvar=0.05, bump=0.03, bscale=900, bdist=0.00015, scratches=0.015) \
         if P.get('swingarm', 'cast') == 'cast' else MAT[P['swingarm']]
     MAT['engine_case'] = pbr(f"MAT_{tag}_Engine_Case", P.get('engine', (0.030, 0.031, 0.034)), 0.55, 0.46,
                              rvar=0.07, bump=0.10, bscale=520, bdist=0.0003)
