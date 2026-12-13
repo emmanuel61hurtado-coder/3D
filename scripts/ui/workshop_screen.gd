@@ -294,16 +294,21 @@ func _build_tune() -> void:
 	var tune: Dictionary = GearTune.get_tune(_moto, SaveManager)
 	var tuned: MotoData = _shop.effective(_moto)
 	_dyno.show_motos(_moto, tuned)
-	var head := "%s · %d cc · %s · cadena %s · primaria %.3f" % [_moto.display_name, tuned.displacement_cc,
-		_moto.fuel_system, _moto.chain, _moto.primary_ratio]
+	var drive: String = _moto.chain if _moto.chain == "Cardán" or _moto.chain == "Correa" else "cadena " + _moto.chain
+	var head := "%s · %d cc · %s · %s · primaria %.3f" % [_moto.display_name, tuned.displacement_cc,
+		_moto.fuel_system, drive, _moto.primary_ratio]
 	_tune_box.add_child(UITheme.label(head, 14, MUTED))
 	var sprockets := HBoxContainer.new()
 	sprockets.add_theme_constant_override("separation", 10)
 	_tune_box.add_child(sprockets)
-	sprockets.add_child(_spin("Piñón", tune["front"], _moto.front_sprocket - GearTune.FRONT_RANGE, _moto.front_sprocket + GearTune.FRONT_RANGE, 1.0,
-		func(v: float) -> void: _set_tune("front", int(v))))
-	sprockets.add_child(_spin("Corona", tune["rear"], _moto.rear_sprocket - GearTune.REAR_RANGE, _moto.rear_sprocket + GearTune.REAR_RANGE, 1.0,
-		func(v: float) -> void: _set_tune("rear", int(v))))
+	if _moto.front_sprocket > 0 and _moto.rear_sprocket > 0:
+		sprockets.add_child(_spin("Piñón", tune["front"], _moto.front_sprocket - GearTune.FRONT_RANGE, _moto.front_sprocket + GearTune.FRONT_RANGE, 1.0,
+			func(v: float) -> void: _set_tune("front", int(v))))
+		sprockets.add_child(_spin("Corona", tune["rear"], _moto.rear_sprocket - GearTune.REAR_RANGE, _moto.rear_sprocket + GearTune.REAR_RANGE, 1.0,
+			func(v: float) -> void: _set_tune("rear", int(v))))
+	else:
+		# transmisión por cardán: la relación del grupo cónico es fija, solo se reglan las marchas
+		sprockets.add_child(UITheme.label("Cardán · grupo cónico fijo", 16, MUTED))
 	sprockets.add_child(UITheme.label("Final total %.2f" % tuned.final_drive, 16, UITheme.ORANGE))
 	var circ: float = TAU * tuned.wheel_radius_m
 	for i in tuned.gear_ratios.size():
