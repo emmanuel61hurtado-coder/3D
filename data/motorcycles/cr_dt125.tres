@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0.0000, 0.2303), 0.0, 0.0, 0, 0, Vector2(0.1556, 0.3618), 0.0, 0.0, 0, 0, Vector2(0.2778, 0.4605), 0.0, 0.0, 0, 0, Vector2(0.3889, 0.5789), 0.0, 0.0, 0, 0, Vector2(0.5000, 0.7105), 0.0, 0.0, 0, 0, Vector2(0.5556, 0.8158), 0.0, 0.0, 0, 0, Vector2(0.6111, 0.9145), 0.0, 0.0, 0, 0, Vector2(0.6667, 0.9737), 0.0, 0.0, 0, 0, Vector2(0.7222, 1.0000), 0.0, 0.0, 0, 0, Vector2(0.7778, 0.9868), 0.0, 0.0, 0, 0, Vector2(0.8333, 0.9145), 0.0, 0.0, 0, 0, Vector2(0.8889, 0.7895), 0.0, 0.0, 0, 0, Vector2(0.9444, 0.6447), 0.0, 0.0, 0, 0, Vector2(1.0000, 0.5000), 0.0, 0.0, 0, 0]
+point_count = 14
+
+; Catálogo real #5: Yamaha DT125 (exportación / Latinoamérica) — Doble propósito 2T. Generado por CATALOGO_REAL/make_tres.py.
+; 11,0 kW (15,0 PS) a 7000 rpm · 15,2 N·m a 6500 rpm · 1340 mm entre ejes · 30.0° / 127 mm · 107 kg en orden de marcha. Masa = moto + 75 kg de piloto.
+; Curva de par: pico oficial y potencia máxima oficiales; forma intermedia reconstruida.
+[resource]
+script = ExtResource("1")
+display_name = "Trocha 125"
+category = &"cr_dt125"
+model_path = "res://assets/motorcycles/catalogo_real/dt125.glb"
+modular = true
+paintable = true
+displacement_cc = 123
+engine_layout = "Monocilíndrico 2T refrigerado por aire, admisión por láminas, engrase separado Autolube"
+fuel_system = "Carburador Mikuni VM24SS"
+cooling = "Aire"
+suspension = "Horquilla telescópica con fuelles (170 mm) · basculante de acero con monoamortiguador (100 mm)"
+tires = "2.75-21 45P · 4.10-18 59P, rines de rayos"
+body_style = 6
+induction = 0
+bore_mm = 56.0
+stroke_mm = 50.0
+cylinders = 1
+compression_ratio = 7.2
+primary_ratio = 3.227
+front_sprocket = 15
+rear_sprocket = 49
+chain = "428"
+price = 3200
+mass_kg = 182.0
+wheelbase_m = 1.34
+cg_height_m = 0.63
+cg_to_rear_m = 0.63
+wheel_radius_m = 0.329
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 15.2
+idle_rpm = 1400.0
+max_rpm = 9000.0
+rev_limit_rpm = 8700.0
+limiter_hysteresis_rpm = 150.0
+engine_friction_nm_per_krpm = 0.07
+throttle_response_per_s = 13.0
+rpm_rise_rate = 24000.0
+rpm_fall_rate = 15000.0
+start_temp_c = 70.0
+max_temp_c = 115.0
+heat_rate_c_per_s = 1.5
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.85
+gear_ratios = PackedFloat32Array(3.500, 2.210, 1.560, 1.190, 0.960, 0.800)
+final_drive = 10.542
+drivetrain_efficiency = 0.9
+shift_time_s = 0.22
+clutch_engage_rpm = 5200.0
+clutch_capacity_nm = 40.0
+flywheel_boost = 0.3
+auto_shift_rpm = 8300.0
+tire_grip_coef = 0.98
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.55
+drag_coef_area = 0.42
+rolling_resistance = 0.018
+brake_decel_mps2 = 6.8
+sound_cylinders = 1
+engine_stroke = 2
+sound_gain_db = -3.0
