@@ -31,7 +31,8 @@ const MOTO_PATHS: PackedStringArray = [
 	"res://data/motorcycles/rxq_motard_450.tres",
 	"res://data/motorcycles/rxq_tracker_500.tres",
 	"res://data/motorcycles/cr_mt09.tres",
-	"res://data/motorcycles/cr_r1m.tres"]
+	"res://data/motorcycles/cr_r1m.tres",
+	"res://data/motorcycles/cr_panigale_v4.tres"]
 const CATALOG_PATH: String = "res://data/customization/catalog.tres"
 const RACE_PATHS: PackedStringArray = ["res://data/races/eighth_mile.tres", "res://data/races/quarter_mile.tres"]
 const DRIVING_MODES: PackedStringArray = ["professional", "intermediate", "simplified"]

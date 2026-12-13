@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0.0000, 0.3471), 0.0, 0.0, 0, 0, Vector2(0.0800, 0.4298), 0.0, 0.0, 0, 0, Vector2(0.2000, 0.5620), 0.0, 0.0, 0, 0, Vector2(0.2667, 0.6281), 0.0, 0.0, 0, 0, Vector2(0.3333, 0.6942), 0.0, 0.0, 0, 0, Vector2(0.4000, 0.7603), 0.0, 0.0, 0, 0, Vector2(0.4667, 0.8182), 0.0, 0.0, 0, 0, Vector2(0.5333, 0.8678), 0.0, 0.0, 0, 0, Vector2(0.6000, 0.9256), 0.0, 0.0, 0, 0, Vector2(0.6667, 0.9752), 0.0, 0.0, 0, 0, Vector2(0.7333, 1.0000), 0.0, 0.0, 0, 0, Vector2(0.8000, 0.9835), 0.0, 0.0, 0, 0, Vector2(0.8667, 0.9504), 0.0, 0.0, 0, 0, Vector2(0.9000, 0.9289), 0.0, 0.0, 0, 0, Vector2(0.9667, 0.8264), 0.0, 0.0, 0, 0, Vector2(1.0000, 0.7603), 0.0, 0.0, 0, 0]
+point_count = 16
+
+; Catálogo real #3: Ducati Panigale V4 (2025) — Superbike. Generado por CATALOGO_REAL/make_tres.py.
+; 216 CV (158,9 kW) a 13 500 rpm · 121 N·m a 11 000 rpm · 1477 mm entre ejes · 24.0° / 98 mm · 191 kg en orden de marcha. Masa = moto + 75 kg de piloto.
+; Curva de par: pico oficial y potencia máxima oficiales; forma intermedia reconstruida.
+[resource]
+script = ExtResource("1")
+display_name = "Saetta V4 1100"
+category = &"cr_panigale_v4"
+model_path = "res://assets/motorcycles/catalogo_real/panigale_v4.glb"
+modular = true
+paintable = true
+displacement_cc = 1103
+engine_layout = "V4 a 90° 4T, girado 42° hacia atrás, distribución desmodrómica, 16 válvulas, cigüeñal contrarrotante (encendido «Twin Pulse»)"
+fuel_system = "Inyección electrónica, cuerpos de aceleración ovalados con ride-by-wire, trompetas de admisión variables"
+cooling = "Líquida"
+suspension = "Horquilla Showa BPF 43 mm totalmente regulable (120 mm) · amortiguador Sachs totalmente regulable (130 mm)"
+tires = "120/70 ZR17 · 200/60 ZR17, llantas de aluminio de 5 radios desdoblados"
+body_style = 1
+induction = 1
+bore_mm = 81.0
+stroke_mm = 53.5
+cylinders = 4
+compression_ratio = 14.0
+primary_ratio = 1.8
+front_sprocket = 17
+rear_sprocket = 42
+chain = "520"
+price = 25000
+mass_kg = 279.0
+wheelbase_m = 1.477
+cg_height_m = 0.57
+cg_to_rear_m = 0.753
+wheel_radius_m = 0.336
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 121.0
+idle_rpm = 1200.0
+max_rpm = 15000.0
+rev_limit_rpm = 14500.0
+limiter_hysteresis_rpm = 250.0
+engine_friction_nm_per_krpm = 0.36
+throttle_response_per_s = 13.0
+rpm_rise_rate = 31000.0
+rpm_fall_rate = 16500.0
+start_temp_c = 85.0
+max_temp_c = 120.0
+heat_rate_c_per_s = 1.1
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.9
+gear_ratios = PackedFloat32Array(2.400, 2.000, 1.737, 1.524, 1.364, 1.227)
+final_drive = 4.447
+drivetrain_efficiency = 0.91
+shift_time_s = 0.08
+clutch_engage_rpm = 7000.0
+clutch_capacity_nm = 280.0
+flywheel_boost = 0.12
+auto_shift_rpm = 14200.0
+tire_grip_coef = 1.25
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.4
+drag_coef_area = 0.3
+rolling_resistance = 0.014
+brake_decel_mps2 = 10.8
+sound_cylinders = 4
+engine_stroke = 4
+sound_gain_db = -1.0
