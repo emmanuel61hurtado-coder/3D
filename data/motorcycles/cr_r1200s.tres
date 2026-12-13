@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0.0000, 0.4018), 0.0, 0.0, 0, 0, Vector2(0.1211, 0.5179), 0.0, 0.0, 0, 0, Vector2(0.2105, 0.6250), 0.0, 0.0, 0, 0, Vector2(0.3158, 0.7500), 0.0, 0.0, 0, 0, Vector2(0.4211, 0.8393), 0.0, 0.0, 0, 0, Vector2(0.5263, 0.9107), 0.0, 0.0, 0, 0, Vector2(0.6316, 0.9643), 0.0, 0.0, 0, 0, Vector2(0.7158, 1.0000), 0.0, 0.0, 0, 0, Vector2(0.7895, 0.9732), 0.0, 0.0, 0, 0, Vector2(0.8684, 0.9304), 0.0, 0.0, 0, 0, Vector2(0.9263, 0.8661), 0.0, 0.0, 0, 0, Vector2(1.0000, 0.7679), 0.0, 0.0, 0, 0]
+point_count = 12
+
+; Catálogo real #4: BMW R 1200 S (2006) — Deportiva bóxer. Generado por CATALOGO_REAL/make_tres.py.
+; 122 hp (90 kW) a 8250 rpm · 112 N·m a 6800 rpm · 1487 mm entre ejes · 24.0° / 87 mm · 213 kg en orden de marcha. Masa = moto + 75 kg de piloto.
+; Curva de par: pico oficial y potencia máxima oficiales; forma intermedia reconstruida.
+[resource]
+script = ExtResource("1")
+display_name = "Bóreas 1200 S"
+category = &"cr_r1200s"
+model_path = "res://assets/motorcycles/catalogo_real/r1200s.glb"
+modular = true
+paintable = true
+displacement_cc = 1170
+engine_layout = "Bóxer bicilíndrico 4T longitudinal, aire/aceite, un árbol de levas en cabeza por cilindro, 8 válvulas"
+fuel_system = "Inyección electrónica secuencial con gestión BMS-K, cuerpos de aceleración de 50 mm"
+cooling = "Aire/aceite"
+suspension = "Telelever con amortiguador central (110 mm) · Paralever monobrazo con amortiguador central y tirante de reacción (120 mm)"
+tires = "120/70 ZR17 · 180/55 ZR17, llantas de aluminio fundido de 5 radios dobles"
+body_style = 1
+induction = 1
+bore_mm = 101.0
+stroke_mm = 73.0
+cylinders = 2
+compression_ratio = 12.5
+primary_ratio = 1.824
+front_sprocket = 0
+rear_sprocket = 0
+chain = "Cardán"
+price = 16000
+mass_kg = 289.0
+wheelbase_m = 1.487
+cg_height_m = 0.54
+cg_to_rear_m = 0.744
+wheel_radius_m = 0.315
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 112.0
+idle_rpm = 1150.0
+max_rpm = 9500.0
+rev_limit_rpm = 8800.0
+limiter_hysteresis_rpm = 250.0
+engine_friction_nm_per_krpm = 0.55
+throttle_response_per_s = 9.0
+rpm_rise_rate = 17000.0
+rpm_fall_rate = 10500.0
+start_temp_c = 80.0
+max_temp_c = 130.0
+heat_rate_c_per_s = 1.4
+cool_rate_c_per_s = 0.7
+overheat_torque_factor = 0.88
+gear_ratios = PackedFloat32Array(2.277, 1.583, 1.259, 1.033, 0.903, 0.805)
+final_drive = 4.779
+drivetrain_efficiency = 0.88
+shift_time_s = 0.2
+clutch_engage_rpm = 4200.0
+clutch_capacity_nm = 210.0
+flywheel_boost = 0.2
+auto_shift_rpm = 8600.0
+tire_grip_coef = 1.15
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.45
+drag_coef_area = 0.37
+rolling_resistance = 0.015
+brake_decel_mps2 = 9.8
+sound_cylinders = 2
+engine_stroke = 4
+sound_gain_db = 0.0
