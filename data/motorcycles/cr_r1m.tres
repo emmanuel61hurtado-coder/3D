@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0.0000, 0.3530), 0.0, 0.0, 0, 0, Vector2(0.0867, 0.4237), 0.0, 0.0, 0, 0, Vector2(0.1667, 0.5119), 0.0, 0.0, 0, 0, Vector2(0.2667, 0.6178), 0.0, 0.0, 0, 0, Vector2(0.3333, 0.6796), 0.0, 0.0, 0, 0, Vector2(0.4000, 0.7237), 0.0, 0.0, 0, 0, Vector2(0.4667, 0.7767), 0.0, 0.0, 0, 0, Vector2(0.5333, 0.8385), 0.0, 0.0, 0, 0, Vector2(0.6000, 0.8914), 0.0, 0.0, 0, 0, Vector2(0.6667, 0.9444), 0.0, 0.0, 0, 0, Vector2(0.7333, 0.9885), 0.0, 0.0, 0, 0, Vector2(0.7667, 1.0000), 0.0, 0.0, 0, 0, Vector2(0.8333, 0.9709), 0.0, 0.0, 0, 0, Vector2(0.9000, 0.9179), 0.0, 0.0, 0, 0, Vector2(0.9667, 0.8120), 0.0, 0.0, 0, 0, Vector2(1.0000, 0.7414), 0.0, 0.0, 0, 0]
+point_count = 16
+
+; Catálogo real #2: Yamaha YZF-R1M (2025) — Superbike. Generado por CATALOGO_REAL/make_tres.py.
+; 200 CV (147,1 kW) a 13 500 rpm · 113,3 N·m a 11 500 rpm · 1405 mm entre ejes · 24.0° / 102 mm · 205 kg en orden de marcha. Masa = moto + 75 kg de piloto.
+; Curva de par: pico oficial y potencia máxima oficiales; forma intermedia reconstruida.
+[resource]
+script = ExtResource("1")
+display_name = "Vórtice 1000 M"
+category = &"cr_r1m"
+model_path = "res://assets/motorcycles/catalogo_real/r1m.glb"
+modular = true
+paintable = true
+displacement_cc = 998
+engine_layout = "Tetracilíndrico en línea 4T, DOHC 16 válvulas, cigüeñal crossplane (encendido 270-180-90-180), bielas de titanio"
+fuel_system = "Inyección electrónica con inyectores dobles, acelerador electrónico YCC-T, admisión de longitud variable"
+cooling = "Líquida"
+suspension = "Horquilla invertida Öhlins NPX 43 mm semiactiva ERS (120 mm) · amortiguador Öhlins TTX con bieletas, semiactivo (120 mm)"
+tires = "120/70 ZR17 · 200/55 ZR17, llantas de magnesio de 10 radios"
+body_style = 1
+induction = 1
+bore_mm = 79.0
+stroke_mm = 50.9
+cylinders = 4
+compression_ratio = 13.0
+primary_ratio = 1.634
+front_sprocket = 16
+rear_sprocket = 41
+chain = "530"
+price = 27000
+mass_kg = 280.0
+wheelbase_m = 1.405
+cg_height_m = 0.56
+cg_to_rear_m = 0.703
+wheel_radius_m = 0.326
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 113.3
+idle_rpm = 1300.0
+max_rpm = 15000.0
+rev_limit_rpm = 14400.0
+limiter_hysteresis_rpm = 250.0
+engine_friction_nm_per_krpm = 0.34
+throttle_response_per_s = 12.5
+rpm_rise_rate = 30000.0
+rpm_fall_rate = 16000.0
+start_temp_c = 85.0
+max_temp_c = 118.0
+heat_rate_c_per_s = 1.0
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.9
+gear_ratios = PackedFloat32Array(2.600, 2.176, 1.842, 1.579, 1.381, 1.250)
+final_drive = 4.187
+drivetrain_efficiency = 0.91
+shift_time_s = 0.08
+clutch_engage_rpm = 6500.0
+clutch_capacity_nm = 270.0
+flywheel_boost = 0.12
+auto_shift_rpm = 14100.0
+tire_grip_coef = 1.25
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.4
+drag_coef_area = 0.3
+rolling_resistance = 0.014
+brake_decel_mps2 = 10.6
+sound_cylinders = 4
+engine_stroke = 4
+sound_gain_db = -2.0
