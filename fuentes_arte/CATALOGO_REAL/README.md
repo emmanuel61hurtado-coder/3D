@@ -1,0 +1,50 @@
+# Catálogo Real — 13 motocicletas de producción
+
+Proyecto aislado del catálogo anterior (RX_QM). Se trabaja una moto cada vez, en el orden de la lista.
+
+| # | Modelo de referencia | Estado |
+|---|---|---|
+| 1 | Yamaha MT-09 (2024) | ✅ entregada: [ficha](bikes/mt09/FICHA.md) |
+| 2 | Yamaha YZF-R1M | pendiente |
+| 3 | Ducati Panigale V4 | pendiente |
+| 4 | BMW R 1200 S | pendiente |
+| 5 | Yamaha DT 125 | pendiente |
+| 6 | Suzuki AX 100 | pendiente |
+| 7 | Bajaj Pulsar NS 200 | pendiente |
+| 8 | Yamaha BWS 125 | pendiente |
+| 9 | Yamaha MT-03 | pendiente |
+| 10 | Kawasaki Ninja 400 | pendiente |
+| 11 | Yamaha XT 660R | pendiente |
+| 12 | BMW S 1000 RR | pendiente |
+| 13 | Suzuki Hayabusa | pendiente |
+
+## Arquitectura (datos, ensamblaje y materiales están separados)
+
+- **`specs/<id>.py` — datos.** Cada moto tiene un único diccionario `SPEC`:
+  - `tech`: la ficha técnica real.
+  - `physics`: la física del juego, sin parámetros compartidos entre motos.
+  - `cfg`: la geometría 3D en metros.
+  - `pal`: la paleta de colores.
+- **`core/cr_modern.py` — ensamblaje visual.** Contiene `ModernBike`, una biblioteca de piezas de moto moderna:
+  - motor en línea refrigerado por líquido
+  - radiador
+  - chasis de doble viga fundido
+  - basculante con bieletas
+  - llantas multirradio
+  - discos flotantes y pinzas radiales
+  - escape bajo el motor
+  - paneles
+  - faro LED y TFT
+  - mandos
+
+  Hereda de `RX_QM/rxq_bike.Bike` la horquilla, el manillar, neumáticos y llantas, la cadena y el depósito. Ninguna medida está escrita en el código: toda la forma sale de la ficha.
+- **`core/cr_geom.py` — geometría.** Funciones para barridos de sección superelíptica, lofts y paneles de carrocería.
+- **`core/cr_mats.py` — materiales.** PBR de moto moderna (fundición, mecanizado, fibra de carbono, LED, radiador…) sobre los de `rxq_mats`.
+- **`core/cr_export.py` — exportación.** Genera el GLB para Godot: las piezas de cada rueda cuelgan de su montaje y los materiales se aplanan para glTF.
+- **Scripts de trabajo:**
+  - `build.py`: construye el `.blend` de presentación o el GLB.
+  - `make_tres.py`: genera el `.tres` del juego.
+  - `render_sheet.sh`: renderiza la lámina de 3 vistas.
+  - `tools/render_detail.py`: hace planos de detalle con cámara libre.
+
+Las motos de tipo distinto (bóxer con cardán, V4 con monobrazo, monocilíndricos 2T aleteados, scooter CVT) se resuelven con módulos nuevos que se añaden a `core/`. No se reutilizan piezas de otra clase de moto.
