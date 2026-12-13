@@ -2,7 +2,7 @@ extends Node3D
 ## Prueba de integración de las motos RXQ: las construye con MotorcycleView (igual que el garaje),
 ## comprueba ruedas, montajes y pintura, y guarda una captura en user://rxq_test.png.
 
-const IDS := ["cr_mt09", "cr_r1m", "cr_panigale_v4", "cr_r1200s", "cr_dt125", "rx_qm", "cafe_250", "scrambler_400", "bobber_1200", "enduro_250", "naked_600", "pique_4t_150", "street_125", "motard_450", "tracker_500"]
+const IDS := ["cr_mt09", "cr_r1m", "cr_panigale_v4", "cr_r1200s", "cr_dt125", "cr_ax100", "rx_qm", "cafe_250", "scrambler_400", "bobber_1200", "enduro_250", "naked_600", "pique_4t_150", "street_125", "motard_450", "tracker_500"]
 
 
 func _ready() -> void:

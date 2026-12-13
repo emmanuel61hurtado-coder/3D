@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MotoData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/moto_data.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_1"]
+_data = [Vector2(0.0000, 0.3093), 0.0, 0.0, 0, 0, Vector2(0.1529, 0.4536), 0.0, 0.0, 0, 0, Vector2(0.2941, 0.5979), 0.0, 0.0, 0, 0, Vector2(0.4118, 0.7216), 0.0, 0.0, 0, 0, Vector2(0.5294, 0.8454), 0.0, 0.0, 0, 0, Vector2(0.6471, 0.9485), 0.0, 0.0, 0, 0, Vector2(0.7059, 0.9845), 0.0, 0.0, 0, 0, Vector2(0.7647, 1.0000), 0.0, 0.0, 0, 0, Vector2(0.8235, 0.9897), 0.0, 0.0, 0, 0, Vector2(0.8824, 0.9649), 0.0, 0.0, 0, 0, Vector2(0.9412, 0.8660), 0.0, 0.0, 0, 0, Vector2(1.0000, 0.7216), 0.0, 0.0, 0, 0]
+point_count = 12
+
+; Catálogo real #6: Suzuki AX100 (Latinoamérica, 2008-2022) — Trabajo 2T. Generado por CATALOGO_REAL/make_tres.py.
+; 10 hp (7,35 kW) a 7500 rpm · 9,7 N·m a 6500 rpm · 1215 mm entre ejes · 27.0° / 80 mm · 104 kg en orden de marcha. Masa = moto + 75 kg de piloto.
+; Curva de par: pico oficial y potencia máxima oficiales; forma intermedia reconstruida.
+[resource]
+script = ExtResource("1")
+display_name = "Faena 100"
+category = &"cr_ax100"
+model_path = "res://assets/motorcycles/catalogo_real/ax100.glb"
+modular = true
+paintable = true
+displacement_cc = 98
+engine_layout = "Monocilíndrico 2T refrigerado por aire, admisión por láminas en el cárter, engrase separado (CCI)"
+fuel_system = "Carburador de corredera"
+cooling = "Aire"
+suspension = "Horquilla telescópica hidráulica · basculante con dos amortiguadores hidráulicos y muelle coaxial"
+tires = "2.75-18 4PR · 3.00-18 6PR, rines de rayos"
+body_style = 0
+induction = 0
+bore_mm = 50.0
+stroke_mm = 50.0
+cylinders = 1
+compression_ratio = 6.6
+primary_ratio = 3.722
+front_sprocket = 14
+rear_sprocket = 42
+chain = "428"
+price = 1900
+mass_kg = 179.0
+wheelbase_m = 1.215
+cg_height_m = 0.55
+cg_to_rear_m = 0.547
+wheel_radius_m = 0.298
+torque_curve = SubResource("Curve_1")
+peak_torque_nm = 9.7
+idle_rpm = 1300.0
+max_rpm = 8500.0
+rev_limit_rpm = 8200.0
+limiter_hysteresis_rpm = 150.0
+engine_friction_nm_per_krpm = 0.05
+throttle_response_per_s = 12.0
+rpm_rise_rate = 20000.0
+rpm_fall_rate = 14000.0
+start_temp_c = 70.0
+max_temp_c = 115.0
+heat_rate_c_per_s = 1.4
+cool_rate_c_per_s = 0.9
+overheat_torque_factor = 0.85
+gear_ratios = PackedFloat32Array(3.182, 1.875, 1.300, 0.913)
+final_drive = 11.166
+drivetrain_efficiency = 0.9
+shift_time_s = 0.25
+clutch_engage_rpm = 4200.0
+clutch_capacity_nm = 26.0
+flywheel_boost = 0.3
+auto_shift_rpm = 7900.0
+tire_grip_coef = 0.95
+tire_kinetic_ratio = 0.8
+tire_optimal_temp_c = 45.0
+tire_temp_window_c = 20.0
+wheelie_loss_factor = 0.6
+drag_coef_area = 0.4
+rolling_resistance = 0.018
+brake_decel_mps2 = 6.4
+sound_cylinders = 1
+engine_stroke = 2
+sound_gain_db = -4.0
