@@ -12,9 +12,16 @@ var look: MotoLook
 
 func _init() -> void:
 	catalog = GameSettings.catalog()
+	var all: Array[MotoData] = []
 	for path in GameSettings.MOTO_PATHS:
-		motos.append(load(path))
-	index = clampi(SaveManager.selected_moto, 0, motos.size() - 1)
+		all.append(load(path))
+	Shop.ensure_starter(SaveManager, all)
+	# Solo las motos compradas en el concesionario.
+	for m in all:
+		if SaveManager.owned_motos.has(String(m.category)):
+			motos.append(m)
+	var sel: MotoData = all[clampi(SaveManager.selected_moto, 0, all.size() - 1)]
+	index = maxi(motos.find(sel), 0)
 	look = SaveManager.get_look(current().category)
 
 
@@ -41,6 +48,6 @@ func set_option(option: StringName, value: int) -> void:
 
 
 func commit() -> void:
-	SaveManager.selected_moto = index
+	SaveManager.selected_moto = maxi(GameSettings.MOTO_PATHS.find(current().resource_path), 0)
 	SaveManager.set_look(current().category, look)
 	SaveManager.save()

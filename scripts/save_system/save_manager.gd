@@ -3,7 +3,8 @@ extends Node
 
 const SAVE_PATH: String = "user://save.json"
 const BACKUP_PATH: String = "user://save.backup.json"
-const FORMAT_VERSION: int = 4
+const FORMAT_VERSION: int = 5
+const START_SLOTS: int = 3
 const START_MONEY: int = 2000
 
 var save_path: String = SAVE_PATH     ## las pruebas usan otra ruta
@@ -15,6 +16,10 @@ var inventory: Array = []             ## ids de piezas poseídas
 var installed: Dictionary = {}        ## categoría de moto -> {ranura: id}
 var tunes: Dictionary = {}           ## categoría de moto -> reglaje de transmisión (GearTune)
 var settings: Dictionary = {}         ## opciones del jugador (calidad gráfica, cámara...)
+var owned_motos: Array = []           ## categorías de motos compradas (concesionario)
+var garage_slots: int = START_SLOTS   ## plazas del garaje
+var used_parts: Dictionary = {}       ## id de pieza comprada usada -> estado 0..1
+var market: Dictionary = {}           ## mercado de usados del día: {"day": n, "stock": [...]}
 
 
 func _ready() -> void:
@@ -38,6 +43,10 @@ func _load_from(path: String) -> bool:
 	installed = _dict(data, "installed")
 	settings = _dict(data, "settings")
 	tunes = _dict(data, "tunes")
+	used_parts = _dict(data, "used_parts")
+	market = _dict(data, "market")
+	garage_slots = maxi(int(data.get("garage_slots", START_SLOTS)), START_SLOTS)
+	owned_motos = data.get("owned_motos", []) if data.get("owned_motos", []) is Array else []
 	return true
 
 
@@ -70,7 +79,8 @@ func set_look(category: StringName, look: MotoLook) -> void:
 
 func save() -> void:
 	var text: String = JSON.stringify({"version": FORMAT_VERSION, "best_et": best_et, "selected_moto": selected_moto,
-		"looks": looks, "money": money, "inventory": inventory, "installed": installed, "settings": settings, "tunes": tunes})
+		"looks": looks, "money": money, "inventory": inventory, "installed": installed, "settings": settings, "tunes": tunes,
+		"owned_motos": owned_motos, "garage_slots": garage_slots, "used_parts": used_parts, "market": market})
 	var tmp: String = save_path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:

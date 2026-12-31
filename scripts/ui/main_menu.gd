@@ -129,9 +129,11 @@ func _build_ui(moto: MotoData) -> void:
 		func() -> void: get_tree().change_scene_to_file(GARAGE_SCENE)))
 	items.add_child(_menu_button(3, tr("WORKSHOP"), "Piezas y mejoras", false,
 		func() -> void: get_tree().change_scene_to_file(WORKSHOP_SCENE)))
-	items.add_child(_menu_button(4, "OPCIONES", "Pantalla, sonido y controles", false,
+	items.add_child(_menu_button(4, "TIENDA", "Motos, piezas, usados y cajas", false,
+		func() -> void: get_tree().change_scene_to_file("res://scenes/shop/shop.tscn")))
+	items.add_child(_menu_button(5, "OPCIONES", "Pantalla, sonido y controles", false,
 		func() -> void: get_tree().change_scene_to_file("res://scenes/menus/settings.tscn")))
-	var quit := _menu_button(5, tr("MENU_QUIT"), "Cerrar el juego", false, Callable())
+	var quit := _menu_button(6, tr("MENU_QUIT"), "Cerrar el juego", false, Callable())
 	quit.pressed.connect(_confirm_quit.bind(quit))
 	items.add_child(quit)
 	var gap := Control.new()
