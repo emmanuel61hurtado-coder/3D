@@ -12,15 +12,11 @@ var _pivot: Node3D
 var _body: Node3D
 var _wheels: Array[Node3D] = []
 var _hidden_in_fp: Array[Node3D] = []
-var _dash: Node3D
+var _cockpit: Cockpit
 var _bars_pos: Vector3
 var _mirror_on: bool = false
 var _mirror_tick: bool = false
 var _mirror_vp: SubViewport
-var _needle: Node3D
-var _speed_label: Label3D
-var _gear_label: Label3D
-var _shift_lamp: MeshInstance3D
 var _moto: MotoData
 var _paint: StandardMaterial3D
 var _rim: StandardMaterial3D
@@ -86,33 +82,23 @@ func build(moto: MotoData, look: MotoLook, catalog: CustomizationCatalog, rider_
 
 func _rider_and_dash(bars: Vector3, hips: Vector3, suit: StandardMaterial3D, dark: StandardMaterial3D, glass: StandardMaterial3D) -> void:
 	var wb: float = _moto.wheelbase_m
-	var dash := Node3D.new()
-	dash.position = bars + Vector3(0, 0.06, -0.06)
-	dash.rotation_degrees.x = -40
-	_body.add_child(dash)
-	_dash = dash
-	# Sin tablero físico en la moto: velocidad, rpm y marcha solo en el HUD de pantalla.
-	dash.visible = false
 	_bars_pos = bars
-	_part(dash, _box(Vector3(0.26, 0.13, 0.03)), dark, Vector3(0, 0, -0.005))
-	_part(dash, _cyl(0.058, 0.01), _mat(Color("101214"), 0.0, 0.3), Vector3(-0.06, 0, 0.012), Vector3(90, 0, 0))
-	_needle = Node3D.new()
-	_needle.position = Vector3(-0.06, 0, 0.02)
-	dash.add_child(_needle)
-	_part(_needle, _box(Vector3(0.005, 0.05, 0.003)), _mat(UITheme.ORANGE, 0.0, 0.5, true), Vector3(0, 0.024, 0))
-	_speed_label = _label3d(dash, Vector3(0.06, 0.015, 0.02), 40)
-	_gear_label = _label3d(dash, Vector3(0.06, -0.032, 0.02), 32)
-	_gear_label.modulate = UITheme.ORANGE
-	_shift_lamp = _part(dash, _sphere(0.008), _mat(UITheme.RED, 0.0, 0.5), Vector3(0, 0.05, 0.02))
+	# Tablero real (aguja de rpm, LCD de velocidad y marcha) para todas las motos.
 	_rider = RiderRig.new()
 	_body.add_child(_rider)
 	_rider.build(hips, bars, _grip_half_width, wb, suit, dark, _paint, glass)
 	_hidden_in_fp.append_array(_rider.fp_hidden)
+	Cockpit.tag_rider(_rider)
 	# Cámara de 1.ª persona en los ojos del casco: hereda agachado, inercia y estabilización de la cabeza.
 	first_person_anchor = Node3D.new()
 	first_person_anchor.position = Vector3(0, 0.12, 0.24)
 	first_person_anchor.rotation_degrees.x = -16
 	_rider.head.add_child(first_person_anchor)
+	# Tablero real (aguja de rpm, LCD de velocidad y marcha) para todas las motos, encuadrado desde los ojos.
+	_cockpit = Cockpit.new()
+	_body.add_child(_cockpit)
+	_cockpit.eye = _local_to(_body, first_person_anchor)
+	_cockpit.build_dash(bars, _moto)
 	var r: float = _moto.wheel_radius_m
 	_animator.setup(self, _pivot, _body, _wheels[0], _wheels[1], hips + Vector3(0, -0.04, 0.55),
 		Vector3(0.17, 0.05, 0.12), bars + Vector3(0, -0.1, -0.22), r)
@@ -177,6 +163,9 @@ func _build_modular(moto: MotoData, suit: StandardMaterial3D, dark: StandardMate
 		var m := mi as MeshInstance3D
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i)
+			if mat and mat.resource_name.contains("Dials"):
+				m.set_surface_override_material(i, _hidden_mat())
+				continue
 			if mat and mat.resource_name.contains("Paint_Main"):
 				if not found:
 					found = true
@@ -292,8 +281,10 @@ func set_first_person(enabled: bool) -> void:
 	for node in _hidden_in_fp:
 		node.visible = not enabled
 	if _mirror_vp:
+		# Se llama cada cuadro: solo apaga al salir de 1.ª persona (si no, anularía el UPDATE_ONCE pedido).
 		_mirror_on = enabled
-		_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		if not enabled:
+			_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 func update_from(sim: MotoSimulation, start_z: float, delta: float, input: DriverInput = null, finished: bool = false) -> void:
@@ -306,43 +297,25 @@ func update_from(sim: MotoSimulation, start_z: float, delta: float, input: Drive
 			_mirror_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_animator.animate(telemetry, delta)
 	_rider.animate(telemetry, _animator.pitch, delta)
+	_cockpit.update(telemetry, delta)
 	if _mirror_vp:
-		var cam: Camera3D = _mirror_vp.get_meta(&"cam")
-		cam.global_transform = _body.global_transform * Transform3D(Basis.from_euler(Vector3(deg_to_rad(-3), PI, 0)), _bars_pos + Vector3(0, 0.3, 0.1))
+		_cockpit.aim_mirror(_body, _bars_pos)
 
 
 ## Cabina de la moto del jugador: retrovisores con imagen real (cámara trasera de baja resolución, solo activa en 1.ª persona).
 func enable_cockpit() -> void:
-	# Retrovisores.
-	_mirror_vp = SubViewport.new()
-	_mirror_vp.size = Vector2i(320, 140)
-	_mirror_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_mirror_vp.positional_shadow_atlas_size = 0
-	_mirror_vp.mesh_lod_threshold = 8.0
-	add_child(_mirror_vp)
-	var rear_cam := Camera3D.new()
-	rear_cam.fov = 28.0
-	rear_cam.far = 400.0
-	rear_cam.position = _bars_pos + Vector3(0, 0.3, 0.1)
-	rear_cam.rotation_degrees = Vector3(-3, 180, 0)
-	_mirror_vp.add_child(rear_cam)
-	_mirror_vp.set_meta(&"cam", rear_cam)
-	var mirror_mat := StandardMaterial3D.new()
-	mirror_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mirror_mat.albedo_texture = _mirror_vp.get_texture()
-	mirror_mat.albedo_color = Color(0.82, 0.84, 0.88)
-	mirror_mat.uv1_scale = Vector3(-1, 1, 1)
-	mirror_mat.uv1_offset = Vector3(1, 0, 0)
-	var housing := _mat(Color(0.03, 0.03, 0.035), 0.3, 0.35)
-	for side in [-1.0, 1.0]:
-		var stalk_from: Vector3 = _bars_pos + Vector3(side * (_grip_half_width - 0.06), 0.03, -0.02)
-		var head: Vector3 = _bars_pos + Vector3(side * (_grip_half_width + 0.1), 0.2, -0.06)
-		_beam(_body, stalk_from, head - Vector3(0, 0.03, 0), 0.008, housing)
-		var shell := _part(_body, _sphere(0.07), housing, head)
-		shell.scale = Vector3(1.5, 0.75, 0.45)
-		var face := QuadMesh.new()
-		face.size = Vector2(0.19, 0.085)
-		_part(_body, face, mirror_mat, head + Vector3(0, 0, 0.033), Vector3(0, side * -8.0, 0))
+	_cockpit.build_mirrors(_bars_pos, _grip_half_width)
+	_mirror_vp = _cockpit.mirror_viewport
+	if _builder and _builder.mirrors:
+		_builder.mirrors.queue_free()        # los de serie se sustituyen por los de la cabina
+		_builder.mirrors = null
+
+
+func _hidden_mat() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0, 0, 0, 0)
+	return m
 
 
 ## Capa de piezas del taller visibles sobre esta moto.
@@ -350,7 +323,9 @@ func part_visuals() -> PartVisuals:
 	var pv := PartVisuals.new()
 	add_child(pv)
 	pv.setup(_body, _wheels[0], _wheels[1], _moto.wheelbase_m, _moto.wheel_radius_m)
-	if _builder:
+	if _cockpit.mirrors:
+		pv.mirrors = _cockpit.mirrors
+	elif _builder:
 		pv.mirrors = _builder.mirrors
 	return pv
 
@@ -376,6 +351,7 @@ func play_snapshot(z: float, snap: Dictionary, delta: float) -> void:
 		telemetry.set(k, snap[k])
 	_animator.animate(telemetry, delta)
 	_rider.animate(telemetry, _animator.pitch, delta)
+	_cockpit.update(telemetry, delta)
 
 
 func set_surface(wet: bool, dusty: bool) -> void:
@@ -396,16 +372,6 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot_deg: Vec
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)
 	return mi
-
-
-func _label3d(parent: Node3D, pos: Vector3, size: int) -> Label3D:
-	var l := Label3D.new()
-	l.font_size = size
-	l.pixel_size = 0.0008
-	l.position = pos
-	l.modulate = UITheme.WHITE
-	parent.add_child(l)
-	return l
 
 
 func _mat(color: Color, metallic: float, roughness: float, emissive: bool = false) -> StandardMaterial3D:
