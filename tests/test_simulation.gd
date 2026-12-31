@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pruebas headless: godot --headless --path . -s res://tests/test_simulation.gd
 
-const MOTO_PATH: String = "res://data/motorcycles/street_125.tres"
+const MOTO_PATH: String = "res://data/motorcycles/rxq_street_125.tres"
 
 var _failures: int = 0
 
@@ -30,7 +30,7 @@ func _init() -> void:
 	check(sim.transmission.gear > 2, "sube marchas")
 	check(sim.engine.rpm <= base.max_rpm, "rpm limitadas")
 
-	var sport: float = run_quarter(load("res://data/motorcycles/sport_300.tres"))
+	var sport: float = run_quarter(load("res://data/motorcycles/rxq_cafe_250.tres"))
 	print("Sport 300 ET: %.3f s" % sport)
 	check(sport < et - 3.0, "categoría superior más rápida")
 
@@ -47,7 +47,7 @@ func _init() -> void:
 	check(cold.grip_factor(base) < std_conditions.grip_factor(base), "pista fría = menos agarre")
 
 	# Moto potente de prueba: provoca patinaje y wheelie
-	var beast: MotoData = load("res://data/motorcycles/sport_300.tres").duplicate(true)
+	var beast: MotoData = load("res://data/motorcycles/rxq_cafe_250.tres").duplicate(true)
 	beast.peak_torque_nm *= 4.0
 	beast.clutch_capacity_nm *= 4.0
 	var slick_track := TrackConditions.new()

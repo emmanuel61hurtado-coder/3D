@@ -2,15 +2,8 @@ extends Node
 ## Opciones elegidas por el jugador (estado global real) y enlaces de mando.
 
 const MOTO_PATHS: PackedStringArray = [
-	"res://data/motorcycles/street_125.tres",
-	"res://data/motorcycles/sport_300.tres",
-	"res://data/motorcycles/pique_2t_115.tres",
 	"res://data/motorcycles/d2t_drag_2t.tres",
 	"res://data/motorcycles/d2r_drag_real.tres",
-	"res://data/motorcycles/super_600.tres",
-	"res://data/motorcycles/hiper_1000.tres",
-	"res://data/motorcycles/crucero_1200.tres",
-	"res://data/motorcycles/halcon_1300.tres",
 	"res://data/motorcycles/v_brisa_150.tres",
 	"res://data/motorcycles/v_clasica_350.tres",
 	"res://data/motorcycles/v_cumbre_450.tres",

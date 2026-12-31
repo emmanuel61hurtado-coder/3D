@@ -5,7 +5,7 @@ const DT: float = 1.0 / 60.0
 const RUNS: int = 20
 
 var _failures: int = 0
-var _moto: MotoData = load("res://data/motorcycles/street_125.tres")
+var _moto: MotoData = load("res://data/motorcycles/rxq_street_125.tres")
 var _config: RaceConfig = load("res://data/races/quarter_mile.tres")
 
 

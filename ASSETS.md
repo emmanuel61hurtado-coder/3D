@@ -32,7 +32,6 @@ Descartados por coste (60k–950k triángulos por instancia, inviables en masa o
 | Modelo | Uso | Ruta | Fuente |
 |---|---|---|---|
 | Naked Street Motorcycle | Street 125 | assets/motorcycles/source/naked_street.glb | https://mint.gg/free-3d-models/naked-street-motorcycle |
-| Red Sport Bike Motorcycle | Sport 300 | assets/motorcycles/source/red_sport_bike.glb | https://mint.gg/free-3d-models/red-sport-bike-motorcycle |
 | Blue Sport Bike Motorcycle | Rival Sport 300 | assets/motorcycles/source/blue_sport_bike.glb | https://mint.gg/free-3d-models/blue-sport-bike-motorcycle |
 
 Son mallas únicas (~19k triángulos) generadas con IA: `ModelRig` separa en tiempo de carga neumático+llanta de cada rueda y orienta el modelo. Limitaciones: texturas algo difusas en primer plano; sin piloto.

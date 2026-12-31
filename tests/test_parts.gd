@@ -7,7 +7,7 @@ var _failures: int = 0
 
 
 func _init() -> void:
-	var base: MotoData = load("res://data/motorcycles/street_125.tres")
+	var base: MotoData = load("res://data/motorcycles/rxq_street_125.tres")
 	var save: Node = load("res://scripts/save_system/save_manager.gd").new()
 	save.save_path = TEST_SAVE
 	var shop := Workshop.new(save)
