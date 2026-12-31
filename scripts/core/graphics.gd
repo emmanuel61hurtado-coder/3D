@@ -3,7 +3,7 @@ extends Node
 
 signal profile_changed
 
-const PROFILES: PackedStringArray = ["pc_low", "pc_medium", "pc_high", "pc_ultra", "android_low", "android_medium", "android_high"]
+const PROFILES: PackedStringArray = ["pc_low", "pc_medium", "pc_high", "pc_ultra", "android_low", "android_medium", "android_high", "pc_cinematic"]
 const PROFILE_PATH: String = "res://data/quality/%s.tres"
 const DEFAULT_PC: int = 1
 const DEFAULT_MOBILE: int = 5

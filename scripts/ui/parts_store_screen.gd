@@ -123,7 +123,24 @@ func _build_prop(c: int) -> void:
 
 
 ## Modelo representativo de cada categoría con materiales PBR sencillos.
+const BLENDER_PROPS: Dictionary = {PartData.Category.ENGINE: "engine", PartData.Category.INTAKE: "intake",
+	PartData.Category.EXHAUST: "exhaust", PartData.Category.ELECTRONICS: "electronics",
+	PartData.Category.TRANSMISSION: "transmission", PartData.Category.SUSPENSION: "suspension",
+	PartData.Category.BRAKES: "brakes", PartData.Category.AERO: "aero"}
+
+
 func _model(n: Node3D, c: int) -> void:
+	# Piezas modeladas en Blender (PBR + mapas de normales); si falta el GLB se usa la versión simple.
+	if BLENDER_PROPS.has(c):
+		var path: String = "res://assets/props/store/%s.glb" % BLENDER_PROPS[c]
+		if ResourceLoader.exists(path):
+			var prop: Node3D = (load(path) as PackedScene).instantiate()
+			n.add_child(prop)
+			var aabb := _aabb(prop)
+			var s: float = 0.5 / maxf(aabb.size.y, maxf(aabb.size.x, aabb.size.z))
+			prop.scale = Vector3.ONE * s
+			prop.position = -Vector3(aabb.get_center().x, aabb.position.y, aabb.get_center().z) * s
+			return
 	var alu := _mat(Color(0.7, 0.71, 0.74), 0.3, 1.0)
 	var black := _mat(Color(0.04, 0.04, 0.045), 0.45, 0.3)
 	var chrome := _mat(Color(0.92, 0.92, 0.94), 0.08, 1.0)

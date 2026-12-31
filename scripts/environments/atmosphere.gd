@@ -6,10 +6,23 @@ extends RefCounted
 static func build(root: Node3D, conditions: TrackConditions) -> DirectionalLight3D:
 	var env := Environment.new()
 	var sky := Sky.new()
-	var sky_mat := PanoramaSkyMaterial.new()
-	sky_mat.panorama = load(conditions.sky_path)
-	sky_mat.energy_multiplier = conditions.sky_energy
-	sky.sky_material = sky_mat
+	if Graphics.profile.volumetric_clouds and conditions.time_of_day != TrackConditions.TimeOfDay.NIGHT:
+		# Nubes volumétricas sobre el HDRI; más cubierto y gris con mal tiempo.
+		var cm := ShaderMaterial.new()
+		cm.shader = load("res://shaders/sky_clouds.gdshader")
+		cm.set_shader_parameter("panorama", load(conditions.sky_path))
+		cm.set_shader_parameter("sky_energy", conditions.sky_energy)
+		var bad: bool = conditions.weather != TrackConditions.Weather.CLEAR
+		cm.set_shader_parameter("coverage", 0.72 if bad else 0.42)
+		cm.set_shader_parameter("cloud_tint", Vector3(0.62, 0.64, 0.68) if bad else Vector3(1.0, 1.0, 1.0))
+		cm.set_shader_parameter("steps", 32 if Graphics.profile.sdfgi else 24)
+		sky.sky_material = cm
+		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	else:
+		var sky_mat := PanoramaSkyMaterial.new()
+		sky_mat.panorama = load(conditions.sky_path)
+		sky_mat.energy_multiplier = conditions.sky_energy
+		sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky

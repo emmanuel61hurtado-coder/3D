@@ -20,3 +20,5 @@ anisotropic_filter = 8
 ssil = true
 dof = true
 lens_fx = true
+volumetric_clouds = true
+sdfgi = true

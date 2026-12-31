@@ -18,6 +18,7 @@ extends Resource
 @export var ssr: bool = false
 @export var volumetric_fog: bool = false
 @export var glow: bool = true
+@export var volumetric_clouds: bool = false     ## nubes por raymarching en el cielo
 @export var dof: bool = false                    ## profundidad de campo lejana (lente real)
 @export var lens_fx: bool = false                ## aberración cromática, viñeta y grano de sensor
 @export var mesh_lod_threshold: float = 1.0      ## píxeles; mayor = LOD más agresivo

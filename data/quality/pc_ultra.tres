@@ -22,3 +22,4 @@ night_light_shadows = true
 anisotropic_filter = 16
 dof = true
 lens_fx = true
+volumetric_clouds = true

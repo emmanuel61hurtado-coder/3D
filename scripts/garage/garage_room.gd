@@ -64,6 +64,7 @@ static func build(root: Node3D) -> void:
 	top.light_energy = 6
 	top.shadow_enabled = true
 	root.add_child(top)
+	_dust(root)
 	var key := SpotLight3D.new()
 	key.position = Vector3(2.8, 3.4, 3.2)
 	key.spot_range = 12
@@ -179,3 +180,47 @@ static func _glow(c: Color, energy: float) -> StandardMaterial3D:
 	m.emission_energy_multiplier = energy
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return m
+
+
+## Motas de polvo en suspensión bajo los focos: partículas GPU diminutas, lentas y con brillo suave.
+static func _dust(root: Node3D) -> void:
+	var p := GPUParticles3D.new()
+	p.amount = roundi(260 * Graphics.profile.particle_ratio)
+	p.lifetime = 14.0
+	p.preprocess = 14.0
+	p.visibility_aabb = AABB(Vector3(-5, 0, -4), Vector3(10, H, 8))
+	p.position = Vector3(0, H * 0.5, 0)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(4.5, H * 0.45, 3.5)
+	pm.gravity = Vector3(0, -0.004, 0)
+	pm.initial_velocity_min = 0.005
+	pm.initial_velocity_max = 0.03
+	pm.direction = Vector3(0.3, 0.1, 0.2)
+	pm.spread = 180.0
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.15
+	pm.turbulence_noise_scale = 3.0
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.2, Color(1, 1, 1, 1))
+	fade.add_point(0.8, Color(1, 1, 1, 1))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	pm.color_ramp = ramp
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.006, 0.006)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(1.0, 0.95, 0.85, 0.55)
+	quad.material = m
+	p.draw_pass_1 = quad
+	root.add_child(p)
