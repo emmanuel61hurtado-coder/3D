@@ -1,117 +1,96 @@
 class_name Cockpit
 extends Node3D
 ## Tablero y retrovisores de la moto (espacio local del chasis, -Z delante, el piloto mira hacia -Z).
-## Tablero: cuentarrevoluciones analógico con aguja real, zona roja según la ficha y pantalla LCD
-## con velocidad y marcha; testigo de cambio. Retrovisores: carcasa ovalada, brazo con rótula y cristal
-## que muestra la imagen trasera real (cámara sin la capa del piloto, para que no se vea el casco).
+## Tablero digital (TFT) atornillado a la tija sobre el manillar: barra de rpm segmentada con zona roja
+## de la ficha, velocidad grande, marcha y testigo de cambio. Retrovisores cortos anclados a los puños,
+## con cristal que muestra la imagen trasera real (cámara sin la capa del piloto).
 
 const RIDER_LAYER: int = 1 << 9      ## capa visual 10: el piloto (la cámara del retrovisor no la ve)
-const SWEEP_DEG: float = 260.0       ## recorrido de la aguja
 
 var mirrors: Node3D
 var mirror_viewport: SubViewport
 var mirror_camera: Camera3D
-var _needle: Node3D
+var _screen_mat: ShaderMaterial
 var _speed: Label3D
 var _gear: Label3D
+var _rpm: Label3D
 var _lamp_mat: StandardMaterial3D
 var _max_rpm: float = 12000.0
 var _shift_frac: float = 0.92
-var _needle_angle: float = 0.0
+var _rpm_shown: float = 0.0
 var _blink: float = 0.0
-## Ojos del piloto (espacio del chasis): tablero y espejos se encuadran igual en todas las motos.
+## Ojos del piloto (espacio del chasis): el tablero y los espejos se orientan hacia ellos.
 var eye: Vector3 = Vector3.ZERO
 
 
-static var _gauge_shader: Shader
+static var _screen_shader: Shader
 static var _mirror_shader: Shader
 
 
-## Tablero sobre la tija: `bars` es el centro del manillar.
+## Tablero digital pegado a la tija: `bars` es el centro del manillar.
 func build_dash(bars: Vector3, moto: MotoData) -> void:
 	_max_rpm = maxf(moto.max_rpm, 1000.0)
 	_shift_frac = clampf(moto.rev_limit_rpm / _max_rpm * 0.97, 0.5, 0.99)
+	var plastic := _mat(Color(0.02, 0.02, 0.024), 0.0, 0.5)
+	var alu := _mat(Color(0.3, 0.31, 0.33), 0.85, 0.35)
+	# Manillar bajo (deportivas/drag): el tablero sube en un soporte sobre la pipa, como en las motos reales.
+	var rise: float = _rise(bars, 0.07)
+	var pos: Vector3 = bars + Vector3(0, 0.07 + rise, -0.035 - rise * 0.5)
 	var dash := Node3D.new()
-	dash.position = Vector3(0, maxf(eye.y - 0.40, bars.y + 0.04), minf(eye.z - 0.5, bars.z + 0.02))
-	dash.rotation_degrees.x = -38.0           # cara hacia los ojos del piloto
-	dash.scale = Vector3.ONE * 1.35
+	dash.position = pos
+	dash.basis = Basis.looking_at(pos - eye, Vector3.UP) if eye != Vector3.ZERO else Basis.from_euler(Vector3(deg_to_rad(-40), 0, 0))
 	add_child(dash)
-	var plastic := _mat(Color(0.025, 0.025, 0.03), 0.0, 0.55)
-	var alu := _mat(Color(0.62, 0.63, 0.66), 0.9, 0.3)
-	# Carcasa: cuerpo trasero redondeado + soporte a la tija.
-	var shell := _mi(dash, _capsule_x(0.05, 0.2), plastic, Vector3(0.0, 0.0, -0.032), Vector3(0, 0, 90))
-	shell.scale = Vector3(1.0, 1.0, 0.55)
-	_mi(dash, _cyl(0.008, 0.07), alu, Vector3(0, -0.04, -0.045), Vector3(40, 0, 0))
-	# Cuentarrevoluciones.
-	var tach := Vector3(-0.042, 0.0, 0.0)
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.043
-	ring.outer_radius = 0.05
-	ring.rings = 24
-	ring.ring_segments = 8
-	_mi(dash, ring, alu, tach + Vector3(0, 0, 0.002), Vector3(90, 0, 0))
-	var face := QuadMesh.new()
-	face.size = Vector2(0.088, 0.088)
-	var fm := ShaderMaterial.new()
-	fm.shader = _gauge()
-	fm.set_shader_parameter("majors", int(ceil(_max_rpm / 1000.0)))
-	fm.set_shader_parameter("max_rpm", _max_rpm)
-	fm.set_shader_parameter("red_from", moto.rev_limit_rpm / _max_rpm * 0.97)
-	fm.set_shader_parameter("sweep", deg_to_rad(SWEEP_DEG))
-	_mi(dash, face, fm, tach + Vector3(0, 0, 0.0))
-	var step: int = 2 if _max_rpm > 9000.0 else 1
-	for k in range(0, int(_max_rpm / 1000.0) + 1, step):
-		var a: float = deg_to_rad(-SWEEP_DEG * 0.5 + SWEEP_DEG * (k * 1000.0 / _max_rpm))
-		var num := _label(dash, str(k), 40, tach + Vector3(sin(a), cos(a), 0.0) * 0.026 + Vector3(0, 0, 0.002))
-		num.modulate = Color(1.0, 0.25, 0.2) if k * 1000.0 >= moto.rev_limit_rpm * 0.97 else Color(0.92, 0.93, 0.95)
-	_label(dash, "x1000 r/min", 16, tach + Vector3(0, -0.018, 0.002)).modulate = Color(0.6, 0.62, 0.66)
-	_needle = Node3D.new()
-	_needle.position = tach + Vector3(0, 0, 0.003)
-	dash.add_child(_needle)
-	var needle_mat := _mat(Color(1.0, 0.35, 0.05), 0.0, 0.4)
-	needle_mat.emission_enabled = true
-	needle_mat.emission = Color(1.0, 0.3, 0.05)
-	needle_mat.emission_energy_multiplier = 1.5
-	_mi(_needle, _box(Vector3(0.0022, 0.038, 0.0012)), needle_mat, Vector3(0, 0.014, 0))
-	_mi(_needle, _cyl(0.0055, 0.003), plastic, Vector3(0, 0, 0.001), Vector3(90, 0, 0))
-	# Pantalla LCD (velocidad y marcha).
-	var lcd := Vector3(0.045, -0.004, 0.0)
-	_mi(dash, _box(Vector3(0.078, 0.056, 0.012)), alu, lcd + Vector3(0, 0, -0.005))
+	# Soporte: placa corta desde la tija hasta la carcasa (queda unido a la moto).
+	_rod(self, bars + Vector3(0, 0.005, 0.0), pos + Vector3(0, -0.02, -0.01), 0.009, alu)
+	_mi(self, _box(Vector3(0.07, 0.012, 0.05)), alu, bars + Vector3(0, 0.005, -0.005))
+	# Carcasa con visera.
+	var shell := _mi(dash, _capsule_x(0.042, 0.17), plastic, Vector3(0, 0, -0.018), Vector3(0, 0, 90))
+	shell.scale = Vector3(1.0, 1.0, 0.5)
+	_mi(dash, _box(Vector3(0.15, 0.006, 0.03)), plastic, Vector3(0, 0.041, -0.002), Vector3(-20, 0, 0))
+	# Pantalla TFT.
 	var screen := QuadMesh.new()
-	screen.size = Vector2(0.07, 0.048)
-	var sm := _mat(Color(0.02, 0.05, 0.06), 0.0, 0.15)
-	sm.emission_enabled = true
-	sm.emission = Color(0.02, 0.09, 0.11)
-	_mi(dash, screen, sm, lcd + Vector3(0, 0, 0.0015))
-	_speed = _label(dash, "0", 64, lcd + Vector3(-0.006, 0.004, 0.003))
-	_speed.modulate = Color(0.85, 0.97, 1.0)
+	screen.size = Vector2(0.136, 0.064)
+	_screen_mat = ShaderMaterial.new()
+	_screen_mat.shader = _screen()
+	_screen_mat.set_shader_parameter("red_from", moto.rev_limit_rpm / _max_rpm * 0.97)
+	_mi(dash, screen, _screen_mat, Vector3(0, 0, 0.0035))
+	_speed = _label(dash, "0", 150, Vector3(-0.012, -0.008, 0.005))
+	_speed.modulate = Color(0.92, 0.97, 1.0)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label(dash, "km/h", 14, lcd + Vector3(0.022, -0.004, 0.003)).modulate = Color(0.55, 0.75, 0.8)
-	_gear = _label(dash, "N", 40, lcd + Vector3(0.023, 0.011, 0.003))
-	_gear.modulate = Color(1.0, 0.6, 0.1)
-	_label(dash, "MARCHA", 9, lcd + Vector3(0.023, -0.016, 0.003)).modulate = Color(0.55, 0.75, 0.8)
-	# Testigo de cambio.
+	_label(dash, "km/h", 34, Vector3(0.002, -0.018, 0.005)).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_gear = _label(dash, "N", 120, Vector3(0.045, -0.006, 0.005))
+	_gear.modulate = Color(1.0, 0.62, 0.1)
+	_rpm = _label(dash, "0", 30, Vector3(-0.05, -0.022, 0.005))
+	_rpm.modulate = Color(0.55, 0.75, 0.82)
+	# Testigo de cambio sobre la pantalla.
 	_lamp_mat = _mat(Color(0.25, 0.03, 0.02), 0.0, 0.3)
 	_lamp_mat.emission_enabled = true
 	_lamp_mat.emission = Color(1.0, 0.08, 0.03)
 	_lamp_mat.emission_energy_multiplier = 0.0
-	_mi(dash, _sphere(0.0045), _lamp_mat, Vector3(0.0, 0.04, 0.0))
+	_mi(dash, _box(Vector3(0.03, 0.004, 0.004)), _lamp_mat, Vector3(0, 0.036, 0.003))
+
+
+func _rise(bars: Vector3, above: float) -> float:
+	if eye == Vector3.ZERO:
+		return 0.0
+	return clampf(eye.y - 0.43 - (bars.y + above), 0.0, 0.24)
 
 
 func update(t: MotoTelemetry, delta: float) -> void:
-	if _needle == null:
+	if _screen_mat == null:
 		return
-	var target: float = clampf(t.rpm / _max_rpm, 0.0, 1.0)
-	_needle_angle = lerpf(_needle_angle, target, 1.0 - exp(-delta * 30.0))     # inercia de aguja
-	_needle.rotation.z = -deg_to_rad(-SWEEP_DEG * 0.5 + SWEEP_DEG * _needle_angle)
+	var frac: float = clampf(t.rpm / _max_rpm, 0.0, 1.0)
+	_rpm_shown = lerpf(_rpm_shown, frac, 1.0 - exp(-delta * 25.0))
+	_screen_mat.set_shader_parameter("rpm", _rpm_shown)
 	_speed.text = str(roundi(t.speed * 3.6))
 	_gear.text = "N" if t.gear <= 0 else str(t.gear)
+	_rpm.text = "%d rpm" % (roundi(t.rpm / 100.0) * 100)
 	_blink += delta
-	var on: bool = target >= _shift_frac and fmod(_blink, 0.12) < 0.07
-	_lamp_mat.emission_energy_multiplier = 5.0 if on else 0.0
+	var on: bool = frac >= _shift_frac and fmod(_blink, 0.12) < 0.07
+	_lamp_mat.emission_energy_multiplier = 6.0 if on else 0.0
 
 
-## Retrovisores realistas a ambos lados del manillar. `grip_half` es la mitad del ancho de puños.
+## Retrovisores cortos anclados junto a los puños. `grip_half` es la mitad del ancho de puños.
 func build_mirrors(bars: Vector3, grip_half: float) -> void:
 	mirrors = Node3D.new()
 	add_child(mirrors)
@@ -130,28 +109,27 @@ func build_mirrors(bars: Vector3, grip_half: float) -> void:
 	var housing := _mat(Color(0.03, 0.03, 0.035), 0.2, 0.32)
 	var stalk_mat := _mat(Color(0.05, 0.05, 0.055), 0.6, 0.35)
 	for side in [-1.0, 1.0]:
-		# Cada espejo muestra su lado de la imagen trasera.
 		var glass := ShaderMaterial.new()
 		glass.shader = _mirror()
 		glass.set_shader_parameter("view_tex", mirror_viewport.get_texture())
 		glass.set_shader_parameter("shift", side * 0.2)
-		var clamp_pos: Vector3 = bars + Vector3(side * (grip_half - 0.09), 0.015, -0.01)
-		# Cabeza del espejo a la vista: ~40 cm bajo los ojos y 60 cm por delante, fuera de los puños.
-		var head := Vector3(side * (grip_half + 0.06), maxf(eye.y - 0.40, clamp_pos.y + 0.08), minf(eye.z - 0.6, clamp_pos.z))
-		var knuckle: Vector3 = clamp_pos.lerp(head, 0.65) + Vector3(-side * 0.03, 0.0, 0.0)
-		_mi(mirrors, _cyl(0.012, 0.022), stalk_mat, clamp_pos, Vector3(0, 0, 90))
-		_rod(mirrors, clamp_pos, knuckle, 0.0055, stalk_mat)
-		_mi(mirrors, _sphere(0.009), stalk_mat, knuckle)
-		_rod(mirrors, knuckle, head + Vector3(-side * 0.035, -0.012, -0.012), 0.005, stalk_mat)
+		# Abrazadera en el manillar, brazo corto (~11 cm) hacia arriba y afuera.
+		var rise: float = _rise(bars, 0.1)
+		# Con manillar bajo los espejos van en anclajes de carenado más altos y adelantados.
+		var clamp_pos: Vector3 = bars + Vector3(side * (grip_half - (0.1 if rise <= 0.0 else 0.14)), 0.012 + rise, -0.005 - rise * 0.6)
+		var head: Vector3 = clamp_pos + Vector3(side * 0.07, 0.085, -0.01)
+		_mi(mirrors, _cyl(0.013, 0.026), stalk_mat, clamp_pos, Vector3(0, 0, 90))
+		_rod(mirrors, clamp_pos, head - Vector3(side * 0.035, 0.0, 0.0), 0.006, stalk_mat)
 		var pod := Node3D.new()
 		pod.position = head
-		pod.rotation_degrees = Vector3(-4.0, side * -10.0, side * -6.0)
+		var look: Vector3 = head - eye if eye != Vector3.ZERO else Vector3(0, 0, -1)
+		pod.basis = Basis.looking_at(look, Vector3.UP)
 		mirrors.add_child(pod)
-		var shell := _mi(pod, _capsule_x(0.036, 0.135), housing, Vector3(0, 0, -0.012), Vector3(0, 0, 90))
+		var shell := _mi(pod, _capsule_x(0.033, 0.125), housing, Vector3(0, 0, -0.012), Vector3(0, 0, 90))
 		shell.scale = Vector3(1.0, 1.0, 0.5)
 		var face := QuadMesh.new()
-		face.size = Vector2(0.126, 0.064)
-		_mi(pod, face, glass, Vector3(0, 0, 0.0065))
+		face.size = Vector2(0.118, 0.06)
+		_mi(pod, face, glass, Vector3(0, 0, 0.0055))
 
 
 ## Coloca la cámara del retrovisor (llamar cada vez que se actualiza la imagen).
@@ -166,37 +144,38 @@ static func tag_rider(rider: Node) -> void:
 		(n as VisualInstance3D).layers = RIDER_LAYER
 
 
-static func _gauge() -> Shader:
-	if _gauge_shader == null:
-		_gauge_shader = Shader.new()
-		_gauge_shader.code = """
+static func _screen() -> Shader:
+	if _screen_shader == null:
+		_screen_shader = Shader.new()
+		_screen_shader.code = """
 shader_type spatial;
 render_mode unshaded, cull_back;
-uniform int majors = 12;
-uniform float max_rpm = 12000.0;
+uniform float rpm = 0.0;
 uniform float red_from = 0.9;
-uniform float sweep = 4.537;
 void fragment() {
-	vec2 p = (UV - 0.5) * vec2(2.0, -2.0);
-	float r = length(p);
-	if (r > 1.0) discard;
-	float a = atan(p.x, p.y);                       // 0 arriba, horario positivo
-	float f = (a + sweep * 0.5) / sweep;             // 0..1 sobre el recorrido
-	vec3 col = mix(vec3(0.015, 0.016, 0.02), vec3(0.05, 0.055, 0.065), smoothstep(1.0, 0.0, r));
-	bool in_arc = f >= 0.0 && f <= 1.0;
-	float rpm_k = f * max_rpm / 500.0;               // medios millares
-	float d = abs(fract(rpm_k + 0.5) - 0.5) * 500.0 / max_rpm * sweep * r;   // distancia angular en unidades de radio
-	bool major = mod(floor(rpm_k + 0.5), 2.0) < 0.5;
-	float tick_w = major ? 0.022 : 0.012;
-	float tick_in = major ? 0.76 : 0.84;
-	if (in_arc && r > tick_in && r < 0.95 && d < tick_w) {
-		col = f >= red_from ? vec3(1.0, 0.12, 0.08) : vec3(0.92, 0.93, 0.95);
+	vec2 uv = UV;
+	// Esquinas redondeadas.
+	vec2 q = abs(uv - 0.5) * vec2(0.136, 0.064) - vec2(0.062, 0.026);
+	if (length(max(q, 0.0)) > 0.006) discard;
+	vec3 col = mix(vec3(0.01, 0.02, 0.03), vec3(0.03, 0.06, 0.08), uv.y);
+	// Barra de rpm segmentada (fila superior): 30 segmentos que crecen en altura.
+	if (uv.y < 0.3 && uv.x > 0.05 && uv.x < 0.95) {
+		float x = (uv.x - 0.05) / 0.9;
+		float seg = floor(x * 30.0);
+		float f = (seg + 0.5) / 30.0;
+		float in_seg = fract(x * 30.0);
+		float h = 0.08 + 0.17 * f;
+		if (in_seg > 0.15 && in_seg < 0.85 && uv.y > 0.28 - h) {
+			vec3 lit = f >= red_from ? vec3(1.0, 0.1, 0.06) : (f > red_from - 0.2 ? vec3(1.0, 0.7, 0.1) : vec3(0.2, 0.85, 1.0));
+			col = f <= rpm ? lit * 1.6 : lit * 0.12;
+		}
 	}
-	if (in_arc && f >= red_from && r > 0.95 && r < 0.99) col = vec3(0.85, 0.06, 0.04);
+	// Línea separadora.
+	if (abs(uv.y - 0.34) < 0.008 && uv.x > 0.05 && uv.x < 0.95) col = vec3(0.15, 0.25, 0.3);
 	ALBEDO = col;
 }
 """
-	return _gauge_shader
+	return _screen_shader
 
 
 static func _mirror() -> Shader:
