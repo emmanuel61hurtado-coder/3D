@@ -60,6 +60,7 @@ func _ready() -> void:
 			view.part_visuals().show_parts(installed)
 		view.update_from(racers[i].sim, 0.0, 0.0)
 		view.set_night(track.time_of_day == TrackConditions.TimeOfDay.NIGHT)
+		view.set_surface(track.weather == TrackConditions.Weather.RAIN, track.venue == TrackConditions.Venue.DESERT_HIGHWAY)
 	_camera = CameraManager.new()
 	add_child(_camera)
 	_camera.follow(_views[0])
@@ -100,6 +101,8 @@ func _update_crowd(delta: float) -> void:
 		target = 1.0
 	if _player.has_finished() and _manager.race_time - _player.finish_time < 3.0:
 		target = 1.0
+	if _player.has_finished() and not _camera.tv:
+		_camera.set_tv(true)
 	CrowdMood.set_level(move_toward(CrowdMood.excitement, target, delta * 1.5))
 
 

@@ -299,6 +299,10 @@ func set_night(enabled: bool) -> void:
 	_animator.set_night(enabled)
 
 
+func set_surface(wet: bool, dusty: bool) -> void:
+	_animator.set_surface(wet, dusty)
+
+
 func _beam(parent: Node3D, from: Vector3, to: Vector3, radius: float, mat: Material) -> MeshInstance3D:
 	var beam := _part(parent, _capsule(radius, from.distance_to(to) + radius * 2.0), mat, (from + to) * 0.5)
 	beam.basis = Basis(Quaternion(Vector3.UP, (to - from).normalized()))

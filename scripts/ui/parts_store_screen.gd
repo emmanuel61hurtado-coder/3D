@@ -137,9 +137,12 @@ func _model(n: Node3D, c: int) -> void:
 			var prop: Node3D = (load(path) as PackedScene).instantiate()
 			n.add_child(prop)
 			var aabb := _aabb(prop)
-			var s: float = 0.5 / maxf(aabb.size.y, maxf(aabb.size.x, aabb.size.z))
+			var target: float = {"exhaust": 0.72, "aero": 0.46}.get(BLENDER_PROPS[c], 0.5)
+			var s: float = target / maxf(aabb.size.y, maxf(aabb.size.x, aabb.size.z))
 			prop.scale = Vector3.ONE * s
 			prop.position = -Vector3(aabb.get_center().x, aabb.position.y, aabb.get_center().z) * s
+			# Vista de 3/4 para que se lea la forma (el motor de lado mostraba solo la tapa).
+			n.rotation_degrees.y = {"engine": 35.0, "exhaust": 20.0, "transmission": 30.0, "brakes": 30.0}.get(BLENDER_PROPS[c], 0.0)
 			return
 	var alu := _mat(Color(0.7, 0.71, 0.74), 0.3, 1.0)
 	var black := _mat(Color(0.04, 0.04, 0.045), 0.45, 0.3)

@@ -8,6 +8,8 @@ extends RefCounted
 ## - Vibración de motor por frecuencia de encendido: 2T nerviosa y aguda arriba, 4T grave y progresiva,
 ##   más rugosidad del asfalto proporcional a la velocidad.
 ## - Luz de freno, faro nocturno, humo de neumático por patinaje y petardeo de escape al subir marcha alta.
+## - Spray de agua de la rueda trasera en mojado, polvo en pistas de tierra/desierto y humo azulado
+##   de aceite quemado en motores 2T al acelerar (cantidad proporcional a velocidad o gas).
 
 const WHEELIE_MAX_DEG: float = 14.0
 const SQUAT_PER_MPS2: float = 0.006       ## rad de cabeceo de chasis por m/s²
@@ -39,6 +41,11 @@ var _noise := FastNoiseLite.new()
 var _brake_mat: StandardMaterial3D
 var _brake_light: OmniLight3D
 var _smoke: GPUParticles3D
+var _spray: GPUParticles3D
+var _dust: GPUParticles3D
+var _oil_smoke: GPUParticles3D
+var _wet: bool = false
+var _dusty: bool = false
 var _backfire: GPUParticles3D
 var _backfire_light: OmniLight3D
 
@@ -74,6 +81,16 @@ func setup(view: Node3D, pivot: Node3D, body: Node3D, rear: Node3D, front: Node3
 	_smoke = _make_smoke(wheel_radius)
 	view.add_child(_smoke)
 	_smoke.position = Vector3(0, 0.05, pivot.position.z + 0.15)
+	var rear_contact := Vector3(0, 0.04, pivot.position.z + 0.1)
+	_spray = _make_cloud(Color(0.82, 0.85, 0.9, 0.35), 96, 1.1, wheel_radius * 1.2, wheel_radius * 2.6, Vector3(0, 0.5, 1), 6.0, -2.0)
+	view.add_child(_spray)
+	_spray.position = rear_contact
+	_dust = _make_cloud(Color(0.62, 0.52, 0.4, 0.4), 64, 2.6, wheel_radius * 2.0, wheel_radius * 4.5, Vector3(0, 0.3, 1), 3.0, 0.2)
+	view.add_child(_dust)
+	_dust.position = rear_contact
+	_oil_smoke = _make_cloud(Color(0.7, 0.74, 0.82, 0.3), 48, 1.6, 0.08, 0.35, Vector3(0, 0.2, 1), 1.5, 0.3)
+	_oil_smoke.position = exhaust
+	body.add_child(_oil_smoke)
 	_backfire = _make_backfire()
 	_backfire.position = exhaust
 	body.add_child(_backfire)
@@ -93,6 +110,12 @@ func setup(view: Node3D, pivot: Node3D, body: Node3D, rear: Node3D, front: Node3
 	spot.rotation_degrees.x = -4.0
 	spot.visible = false
 	body.add_child(spot)
+
+
+## Superficie de la pista: activa el spray (mojado) o el polvo (tierra/desierto).
+func set_surface(wet: bool, dusty: bool) -> void:
+	_wet = wet
+	_dusty = dusty
 
 
 func set_night(enabled: bool) -> void:
@@ -135,6 +158,13 @@ func animate(t: MotoTelemetry, dt: float) -> void:
 	_brake_mat.emission_energy_multiplier = 6.0 if braking else 0.4
 	_brake_light.light_energy = 1.4 if braking else 0.0
 	_smoke.emitting = t.smoking()
+	var spd: float = clampf(t.speed / 45.0, 0.0, 1.0)
+	_spray.emitting = _wet and t.speed > 2.0
+	_spray.amount_ratio = 0.25 + 0.75 * spd
+	_dust.emitting = _dusty and t.speed > 3.0
+	_dust.amount_ratio = 0.3 + 0.7 * spd
+	_oil_smoke.emitting = t.stroke == 2 and t.throttle > 0.15
+	_oil_smoke.amount_ratio = clampf(t.throttle * (0.4 + 0.6 * t.rpm_frac), 0.05, 1.0)
 	if t.shift_event > 0 and t.rpm_frac > BACKFIRE_RPM - 0.25:
 		_backfire.restart()
 		_backfire.emitting = true
@@ -175,6 +205,48 @@ func _make_smoke(wheel_radius: float) -> GPUParticles3D:
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(0.85, 0.85, 0.85, 0.55))
 	ramp.set_color(1, Color(0.8, 0.8, 0.8, 0.0))
+	var ramp_tex := GradientTexture1D.new()
+	ramp_tex.gradient = ramp
+	proc.color_ramp = ramp_tex
+	p.process_material = proc
+	p.draw_pass_1 = _soft_quad(Color.WHITE, false)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+## Nube genérica de partículas suaves en coordenadas de mundo (spray, polvo, humo de aceite).
+func _make_cloud(tint: Color, amount: int, life: float, s_min: float, s_max: float, dir: Vector3, speed: float, gravity_y: float) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	var graphics: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"Graphics")
+	var ratio: float = graphics.profile.particle_ratio if graphics != null else 1.0
+	p.amount = maxi(8, int(amount * ratio))
+	p.lifetime = life
+	p.local_coords = false
+	p.emitting = false
+	var proc := ParticleProcessMaterial.new()
+	proc.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	proc.emission_box_extents = Vector3(0.06, 0.03, 0.05)
+	proc.direction = dir
+	proc.spread = 22.0
+	proc.initial_velocity_min = speed * 0.5
+	proc.initial_velocity_max = speed
+	proc.gravity = Vector3(0, gravity_y, 0)
+	proc.damping_min = 1.0
+	proc.damping_max = 2.2
+	proc.angle_max = 360.0
+	proc.angular_velocity_min = -30.0
+	proc.angular_velocity_max = 30.0
+	var scale := Curve.new()
+	scale.add_point(Vector2(0, 0.3))
+	scale.add_point(Vector2(1, 1.0))
+	var scale_tex := CurveTexture.new()
+	scale_tex.curve = scale
+	proc.scale_curve = scale_tex
+	proc.scale_min = s_min
+	proc.scale_max = s_max
+	var ramp := Gradient.new()
+	ramp.set_color(0, tint)
+	ramp.set_color(1, Color(tint.r, tint.g, tint.b, 0.0))
 	var ramp_tex := GradientTexture1D.new()
 	ramp_tex.gradient = ramp
 	proc.color_ramp = ramp_tex

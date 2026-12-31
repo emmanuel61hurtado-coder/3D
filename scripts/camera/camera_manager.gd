@@ -4,6 +4,8 @@ extends Camera3D
 ## 1.ª persona: va en los ojos del casco (hereda agachado e inercia del piloto) y añade vibración del
 ## motor (2T más aguda), rugosidad del asfalto, cabeceo por aceleración y tirón en cada cambio.
 ## 3.ª persona: retraso con resorte en el lanzamiento y la frenada. FOV que se abre con la velocidad.
+## TV: cámaras fijas a pie de pista cada 70 m (alternando lados) que siguen a la moto con zoom óptico;
+## se activa sola al cruzar la meta como plano de repetición en directo.
 
 signal mode_changed(first_person: bool)
 
@@ -18,6 +20,8 @@ const SHAKE_ROAD: float = 0.00005   ## rad por m/s
 const LAG_PER_MPS2: float = 0.05    ## m de retraso de la cámara exterior por m/s²
 
 var first_person: bool = true
+var tv: bool = false
+const TV_SPACING: float = 70.0
 var _view: MotorcycleView
 var _blend: float = 0.0
 var _look := Spring.new(35.0, 0.7)
@@ -32,9 +36,21 @@ func follow(view: MotorcycleView) -> void:
 	_apply(0.0)
 
 
+## Ciclo: 1.ª persona → 3.ª persona → TV → 1.ª persona.
 func toggle() -> void:
-	first_person = not first_person
-	mode_changed.emit(first_person)
+	if tv:
+		tv = false
+		first_person = true
+	elif first_person:
+		first_person = false
+	else:
+		tv = true
+	mode_changed.emit(first_person and not tv)
+
+
+func set_tv(enabled: bool) -> void:
+	tv = enabled
+	mode_changed.emit(first_person and not tv)
 
 
 func _process(delta: float) -> void:
@@ -45,6 +61,9 @@ func _process(delta: float) -> void:
 
 func _apply(delta: float) -> void:
 	if _view == null:
+		return
+	if tv:
+		_apply_tv()
 		return
 	var t: float = smoothstep(0.0, 1.0, _blend)
 	var tel: MotoTelemetry = _view.telemetry
@@ -69,3 +88,15 @@ func _apply(delta: float) -> void:
 	var kick: float = FOV_SPEED_KICK * clampf(tel.speed / FOV_SPEED_REF, 0.0, 1.0)
 	fov = lerpf(FOV_FIRST, FOV_THIRD, t) + kick
 	_view.set_first_person(_blend < 0.5)
+
+
+func _apply_tv() -> void:
+	var target: Vector3 = _view.third_person_anchor.get_parent().global_position + Vector3(0, 0.5, 0)
+	var idx: float = floorf(-target.z / TV_SPACING)
+	var side: float = 1.0 if int(idx) % 2 == 0 else -1.0
+	var pos := Vector3(side * 7.5, 1.4, -(idx + 0.85) * TV_SPACING)
+	look_at_from_position(pos, target)
+	var dist: float = pos.distance_to(target)
+	# Zoom óptico: encuadre de ~4 m de alto sin importar la distancia.
+	fov = clampf(rad_to_deg(2.0 * atan(2.2 / maxf(dist, 0.1))), 9.0, 55.0)
+	_view.set_first_person(false)
