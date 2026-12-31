@@ -170,6 +170,8 @@ func _record() -> void:
 		for f in REPLAY_FIELDS:
 			snap[f] = v.telemetry.get(f)
 		frame.append([v.position.z, snap])
+	var clock: float = _player.total_time() if _player.has_finished() else _manager.race_time - _manager.countdown.green_time
+	frame[0][1]["clock"] = maxf(0.0, clock)
 	_replay.append(frame)
 	if _manager.state == RaceManager.State.COUNTDOWN and _replay.size() > 90:
 		_replay.pop_front()
@@ -192,6 +194,7 @@ func _play_replay(delta: float) -> void:
 	var frame: Array = _replay[_replay_i]
 	for i in _views.size():
 		_views[i].play_snapshot(frame[i][0], frame[i][1], delta)
+	_hud.replay_snap = frame[0][1]
 	# Realización: alterna plano de TV y cámara de persecución cada 4 s.
 	var tv: bool = (_replay_i / 240) % 2 == 0
 	if tv != _camera.tv:

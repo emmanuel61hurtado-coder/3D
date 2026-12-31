@@ -122,7 +122,15 @@ func _build_dash(root: Control) -> void:
 	box.add_child(_status)
 
 
+## Telemetría de la repetición (la pone race_screen); vacía = carrera en vivo.
+var replay_snap: Dictionary = {}
+
 func _process(delta: float) -> void:
+	if not replay_snap.is_empty():
+		_gauge.feed(replay_snap.speed, replay_snap.rpm, replay_snap.gear, delta)
+		_time_label.text = "%.3f" % replay_snap.get("clock", 0.0)
+		_status.text = ""
+		return
 	var sim: MotoSimulation = _player.sim
 	_gauge.feed(sim.speed, sim.engine.rpm, sim.transmission.gear, delta)
 	var flags: PackedStringArray = []
@@ -243,6 +251,8 @@ func set_replay(on: bool) -> void:
 		_replay_tag = UITheme.label("● REPETICIÓN   ·   Esc para salir", 24, UITheme.RED)
 		_replay_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 		_replay_tag.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_replay_tag.offset_top = 90
+		_replay_tag.offset_top = 112
 		_pause_panel.get_parent().add_child(_replay_tag)
 	_replay_tag.visible = on
+	if not on:
+		replay_snap = {}
