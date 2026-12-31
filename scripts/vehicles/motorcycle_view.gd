@@ -299,6 +299,15 @@ func set_night(enabled: bool) -> void:
 	_animator.set_night(enabled)
 
 
+## Reproduce un fotograma grabado (repetición): posición y telemetría, sin simulación.
+func play_snapshot(z: float, snap: Dictionary, delta: float) -> void:
+	position.z = z
+	for k in snap:
+		telemetry.set(k, snap[k])
+	_animator.animate(telemetry, delta)
+	_rider.animate(telemetry, _animator.pitch, delta)
+
+
 func set_surface(wet: bool, dusty: bool) -> void:
 	_animator.set_surface(wet, dusty)
 

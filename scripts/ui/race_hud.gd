@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal retry_requested
 signal menu_requested
+signal replay_requested
 
 const LAMP_SIZE: Vector2 = Vector2(34, 34)
 const MESSAGE_TIME: float = 1.5
@@ -180,7 +181,7 @@ func show_results(ranking: Array[Racer], is_record: bool, prize: int) -> void:
 	title += "   %s: $%d" % [tr("PRIZE"), prize]
 	if is_record:
 		title += "   " + tr("RES_NEW_RECORD")
-	_results_panel = _menu_panel(_pause_panel.get_parent(), title, [[tr("RETRY"), retry_requested.emit], [tr("MENU"), menu_requested.emit]], grid)
+	_results_panel = _menu_panel(_pause_panel.get_parent(), title, [["VER REPETICIÓN", replay_requested.emit], [tr("RETRY"), retry_requested.emit], [tr("MENU"), menu_requested.emit]], grid)
 	_results_panel.visible = true
 
 
@@ -230,3 +231,18 @@ func _flash(text: String, color: Color = UITheme.WHITE) -> void:
 
 func _fmt(value: float) -> String:
 	return "—" if value == Racer.NOT_SET else "%.3f" % value
+
+
+## Modo repetición: oculta los resultados y muestra el rótulo; al terminar vuelven los resultados.
+var _replay_tag: Label
+
+func set_replay(on: bool) -> void:
+	if _results_panel:
+		_results_panel.visible = not on
+	if _replay_tag == null:
+		_replay_tag = UITheme.label("● REPETICIÓN   ·   Esc para salir", 24, UITheme.RED)
+		_replay_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_replay_tag.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_replay_tag.offset_top = 90
+		_pause_panel.get_parent().add_child(_replay_tag)
+	_replay_tag.visible = on

@@ -70,13 +70,25 @@ func _ready() -> void:
 	_hud.setup(_manager, _player, _rival, config, _hint(assists))
 	_hud.retry_requested.connect(func() -> void: get_tree().reload_current_scene())
 	_hud.menu_requested.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
+	_hud.replay_requested.connect(_start_replay)
 	_manager.light_changed.connect(func(index: int) -> void: _tree.show_light(index, _manager.countdown.green_index()))
 	_manager.results_ready.connect(_on_results)
 	_manager.start()
 
 
+const REPLAY_FIELDS: PackedStringArray = ["speed", "accel", "rpm", "rpm_frac", "gear", "shift_event", "throttle", "brake",
+	"clutch", "wheelspin", "lift", "rear_omega", "front_omega", "stroke", "cylinders", "finished", "time"]
+var _replay: Array = []          ## fotogramas: [[z, telemetría] por moto]
+var _replaying: bool = false
+var _replay_i: int = 0
+var _tail_frames: int = 150
+
+
 func _process(delta: float) -> void:
 	_update_crowd(delta)
+	if _replaying:
+		_play_replay(delta)
+		return
 	var racers: Array[Racer] = [_player, _rival]
 	for i in racers.size():
 		_views[i].update_from(racers[i].sim, 0.0, delta, racers[i].last_input, racers[i].has_finished())
@@ -85,6 +97,7 @@ func _process(delta: float) -> void:
 			_tree.show_false_start()
 			if racers[i].is_player:
 				_hud.flash_false_start()
+	_record()
 
 
 ## Ánimo del público: expectación en la cuenta atrás, estallido en la verde y en la meta.
@@ -107,6 +120,10 @@ func _update_crowd(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _replaying and event.is_action_pressed(&"ui_cancel"):
+		_stop_replay()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"toggle_camera"):
 		_camera.toggle()
 
@@ -135,3 +152,55 @@ func _hint(assists: AssistSettings) -> String:
 	if assists.manual_clutch:
 		return tr("HINT_PRO")
 	return tr("HINT_EASY") if assists.launch_hold else tr("HINT_HARD")
+
+
+# ───────────── Repetición ─────────────
+## Graba 1,5 s de cuenta atrás, toda la carrera y 2,5 s tras la meta (un fotograma por cuadro).
+func _record() -> void:
+	match _manager.state:
+		RaceManager.State.PREPARATION:
+			return
+		RaceManager.State.FINISHED, RaceManager.State.RESULTS:
+			if _tail_frames <= 0:
+				return
+			_tail_frames -= 1
+	var frame: Array = []
+	for v in _views:
+		var snap: Dictionary = {}
+		for f in REPLAY_FIELDS:
+			snap[f] = v.telemetry.get(f)
+		frame.append([v.position.z, snap])
+	_replay.append(frame)
+	if _manager.state == RaceManager.State.COUNTDOWN and _replay.size() > 90:
+		_replay.pop_front()
+
+
+func _start_replay() -> void:
+	if _replay.is_empty():
+		return
+	_replaying = true
+	_replay_i = 0
+	_hud.set_replay(true)
+	_camera.follow(_views[0])
+	_camera.set_tv(true)
+
+
+func _play_replay(delta: float) -> void:
+	if _replay_i >= _replay.size():
+		_stop_replay()
+		return
+	var frame: Array = _replay[_replay_i]
+	for i in _views.size():
+		_views[i].play_snapshot(frame[i][0], frame[i][1], delta)
+	# Realización: alterna plano de TV y cámara de persecución cada 4 s.
+	var tv: bool = (_replay_i / 240) % 2 == 0
+	if tv != _camera.tv:
+		_camera.first_person = false
+		_camera.set_tv(tv)
+	_replay_i += 1
+
+
+func _stop_replay() -> void:
+	_replaying = false
+	_camera.set_tv(true)
+	_hud.set_replay(false)
