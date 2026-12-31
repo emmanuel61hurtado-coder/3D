@@ -41,6 +41,11 @@ static func ensure_starter(save: Node, list: Array[MotoData]) -> void:
 			cheap = m
 	if not save.owned_motos.has(String(cheap.category)):
 		save.owned_motos.append(String(cheap.category))
+	# También las motos con las que ya se corrió o se instalaron piezas.
+	for m in list:
+		var c: String = String(m.category)
+		if (save.best_et.has(c) or save.installed.has(c)) and not save.owned_motos.has(c):
+			save.owned_motos.append(c)
 	save.garage_slots = maxi(save.garage_slots, save.owned_motos.size())
 	save.save()
 
