@@ -161,6 +161,10 @@ func _build_modular(moto: MotoData, suit: StandardMaterial3D, dark: StandardMate
 		for part in mount.get_children():
 			part.reparent(wheel, false)
 		_wheels.append(wheel)
+	# Tablero y espejos propios del modelo: se sustituyen por los de la cabina (digital y con imagen real).
+	for pat in ["*_ACC_Dash*", "*_ACC_Mirror*", "*_LGT_MirrorIndicators*"]:
+		for n in scene.find_children(pat, "Node3D", true, false):
+			(n as Node3D).visible = false
 	# Pintura principal recoloreable desde la estética del garaje.
 	var found := false
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
@@ -308,6 +312,8 @@ func update_from(sim: MotoSimulation, start_z: float, delta: float, input: Drive
 
 ## Cabina de la moto del jugador: retrovisores con imagen real (cámara trasera de baja resolución, solo activa en 1.ª persona).
 func enable_cockpit() -> void:
+	if _moto.body_mirrors:
+		return
 	_cockpit.build_mirrors(_bars_pos, _grip_half_width)
 	_mirror_vp = _cockpit.mirror_viewport
 	if _builder and _builder.mirrors:

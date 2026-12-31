@@ -7,6 +7,7 @@ extends Resource
 @export_group("Modelo 3D")
 @export_file("*.glb", "*.gltf") var model_path: String = ""   ## vacío = geometría procedural provisional
 @export_file("*.glb", "*.gltf") var rival_model_path: String = ""
+@export var body_mirrors: bool = false   ## los espejos vienen fundidos en la carrocería del modelo (no se añaden otros)
 @export var modular: bool = false   ## GLB de Blender con piezas sueltas y montajes D2T_MOUNT_* (no una sola malla)   ## variante visual para el rival (misma física)
 @export var paintable: bool = false                           ## el modelo tiene paneles pintados recoloreables
 @export_group("Ficha técnica")

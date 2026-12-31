@@ -36,6 +36,7 @@ cg_height_m = 0.56
 cg_to_rear_m = 0.649
 wheel_radius_m = 0.32
 modular = true
+body_mirrors = true
 paintable = true
 torque_curve = SubResource("Curve_1")
 peak_torque_nm = 113.0

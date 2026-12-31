@@ -35,7 +35,12 @@ func build_dash(bars: Vector3, moto: MotoData) -> void:
 	var plastic := _mat(Color(0.02, 0.02, 0.024), 0.0, 0.5)
 	var alu := _mat(Color(0.3, 0.31, 0.33), 0.85, 0.35)
 	# Manillar bajo (deportivas/drag): el tablero sube en un soporte sobre la pipa, como en las motos reales.
-	var pos: Vector3 = bars + Vector3(0, 0.045, -0.045)
+	var pos: Vector3 = bars + Vector3(0, 0.075, -0.05)
+	if eye != Vector3.ZERO:
+		# Manillar alto (ape/chopper): el tablero va en la tija, por debajo de los ojos.
+		pos.y = minf(pos.y, eye.y - 0.33)
+		# Manillar muy cerca del piloto (cruiser/scooter): adelanta el tablero sobre la pipa.
+		pos.z = minf(pos.z, eye.z - 0.5)
 	dash_pos = pos
 	var dash := Node3D.new()
 	dash.position = pos
@@ -43,7 +48,7 @@ func build_dash(bars: Vector3, moto: MotoData) -> void:
 	add_child(dash)
 	# Soporte: placa corta desde la tija hasta la carcasa (queda unido a la moto).
 	# Base atornillada a la tija: la carcasa apoya directamente sobre ella (sin poste).
-	_mi(self, _box(Vector3(0.08, 0.03, 0.06)), alu, bars + Vector3(0, 0.012, -0.035))
+	_mi(self, _box(Vector3(0.08, 0.06, 0.06)), alu, pos + Vector3(0, -0.05, -0.012))
 	# Carcasa con visera.
 	var shell := _mi(dash, _capsule_x(0.042, 0.17), plastic, Vector3(0, 0, -0.018), Vector3(0, 0, 90))
 	shell.scale = Vector3(1.0, 1.0, 0.5)
@@ -112,6 +117,16 @@ func build_mirrors(bars: Vector3, grip_half: float) -> void:
 		# Con manillar bajo los espejos van en anclajes de carenado más altos y adelantados.
 		var clamp_pos: Vector3 = bars + Vector3(side * (grip_half - 0.09), 0.01, -0.005)
 		var head: Vector3 = clamp_pos + Vector3(side * 0.075, 0.05, -0.01)
+		if eye != Vector3.ZERO and eye.z - head.z < 0.5:
+			# Manillar cerca del piloto: brazo corto inclinado hacia delante (como en cruiser/scooter).
+			head = clamp_pos + Vector3(side * 0.05, 0.075, -0.1)
+		if eye != Vector3.ZERO:
+			# Que no se salga de pantalla por los lados: se mete hacia dentro con su abrazadera (brazo siempre corto).
+			var max_x: float = maxf(eye.z - head.z, 0.2) * 0.55
+			if absf(head.x) > max_x:
+				var dx: float = side * (absf(head.x) - max_x)
+				head.x -= dx
+				clamp_pos.x -= dx
 		_mi(mirrors, _cyl(0.013, 0.026), stalk_mat, clamp_pos, Vector3(0, 0, 90))
 		_rod(mirrors, clamp_pos, head - Vector3(side * 0.04, 0.0, 0.0), 0.007, stalk_mat)
 		var pod := Node3D.new()
