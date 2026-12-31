@@ -99,6 +99,10 @@ func _rider_and_dash(bars: Vector3, hips: Vector3, suit: StandardMaterial3D, dar
 	_body.add_child(_cockpit)
 	_cockpit.eye = _local_to(_body, first_person_anchor)
 	_cockpit.build_dash(bars, _moto)
+	# Manillar bajo: la mirada baja un poco (como un piloto real) para que tablero y espejos queden en cuadro.
+	var e: Vector3 = _cockpit.eye
+	var below: float = rad_to_deg(atan2(e.y - _cockpit.dash_pos.y, e.z - _cockpit.dash_pos.z))
+	first_person_anchor.rotation_degrees.x = -clampf(below - 22.0, 16.0, 34.0)
 	var r: float = _moto.wheel_radius_m
 	_animator.setup(self, _pivot, _body, _wheels[0], _wheels[1], hips + Vector3(0, -0.04, 0.55),
 		Vector3(0.17, 0.05, 0.12), bars + Vector3(0, -0.1, -0.22), r)

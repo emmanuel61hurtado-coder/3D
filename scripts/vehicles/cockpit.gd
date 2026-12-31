@@ -21,6 +21,7 @@ var _rpm_shown: float = 0.0
 var _blink: float = 0.0
 ## Ojos del piloto (espacio del chasis): el tablero y los espejos se orientan hacia ellos.
 var eye: Vector3 = Vector3.ZERO
+var dash_pos: Vector3
 
 
 static var _screen_shader: Shader
@@ -34,15 +35,15 @@ func build_dash(bars: Vector3, moto: MotoData) -> void:
 	var plastic := _mat(Color(0.02, 0.02, 0.024), 0.0, 0.5)
 	var alu := _mat(Color(0.3, 0.31, 0.33), 0.85, 0.35)
 	# Manillar bajo (deportivas/drag): el tablero sube en un soporte sobre la pipa, como en las motos reales.
-	var rise: float = _rise(bars, 0.07)
-	var pos: Vector3 = bars + Vector3(0, 0.07 + rise, -0.035 - rise * 0.5)
+	var pos: Vector3 = bars + Vector3(0, 0.045, -0.045)
+	dash_pos = pos
 	var dash := Node3D.new()
 	dash.position = pos
 	dash.basis = Basis.looking_at(pos - eye, Vector3.UP) if eye != Vector3.ZERO else Basis.from_euler(Vector3(deg_to_rad(-40), 0, 0))
 	add_child(dash)
 	# Soporte: placa corta desde la tija hasta la carcasa (queda unido a la moto).
-	_rod(self, bars + Vector3(0, 0.005, 0.0), pos + Vector3(0, -0.02, -0.01), 0.009, alu)
-	_mi(self, _box(Vector3(0.07, 0.012, 0.05)), alu, bars + Vector3(0, 0.005, -0.005))
+	# Base atornillada a la tija: la carcasa apoya directamente sobre ella (sin poste).
+	_mi(self, _box(Vector3(0.08, 0.03, 0.06)), alu, bars + Vector3(0, 0.012, -0.035))
 	# Carcasa con visera.
 	var shell := _mi(dash, _capsule_x(0.042, 0.17), plastic, Vector3(0, 0, -0.018), Vector3(0, 0, 90))
 	shell.scale = Vector3(1.0, 1.0, 0.5)
@@ -68,12 +69,6 @@ func build_dash(bars: Vector3, moto: MotoData) -> void:
 	_lamp_mat.emission = Color(1.0, 0.08, 0.03)
 	_lamp_mat.emission_energy_multiplier = 0.0
 	_mi(dash, _box(Vector3(0.03, 0.004, 0.004)), _lamp_mat, Vector3(0, 0.036, 0.003))
-
-
-func _rise(bars: Vector3, above: float) -> float:
-	if eye == Vector3.ZERO:
-		return 0.0
-	return clampf(eye.y - 0.43 - (bars.y + above), 0.0, 0.24)
 
 
 func update(t: MotoTelemetry, delta: float) -> void:
@@ -113,13 +108,12 @@ func build_mirrors(bars: Vector3, grip_half: float) -> void:
 		glass.shader = _mirror()
 		glass.set_shader_parameter("view_tex", mirror_viewport.get_texture())
 		glass.set_shader_parameter("shift", side * 0.2)
-		# Abrazadera en el manillar, brazo corto (~11 cm) hacia arriba y afuera.
-		var rise: float = _rise(bars, 0.1)
+		# Abrazadera junto al puño y brazo mínimo (~5 cm): el espejo queda pegado al manillar.
 		# Con manillar bajo los espejos van en anclajes de carenado más altos y adelantados.
-		var clamp_pos: Vector3 = bars + Vector3(side * (grip_half - (0.1 if rise <= 0.0 else 0.14)), 0.012 + rise, -0.005 - rise * 0.6)
-		var head: Vector3 = clamp_pos + Vector3(side * 0.07, 0.085, -0.01)
+		var clamp_pos: Vector3 = bars + Vector3(side * (grip_half - 0.09), 0.01, -0.005)
+		var head: Vector3 = clamp_pos + Vector3(side * 0.075, 0.05, -0.01)
 		_mi(mirrors, _cyl(0.013, 0.026), stalk_mat, clamp_pos, Vector3(0, 0, 90))
-		_rod(mirrors, clamp_pos, head - Vector3(side * 0.035, 0.0, 0.0), 0.006, stalk_mat)
+		_rod(mirrors, clamp_pos, head - Vector3(side * 0.04, 0.0, 0.0), 0.007, stalk_mat)
 		var pod := Node3D.new()
 		pod.position = head
 		var look: Vector3 = head - eye if eye != Vector3.ZERO else Vector3(0, 0, -1)
