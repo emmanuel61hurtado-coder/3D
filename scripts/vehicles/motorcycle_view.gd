@@ -190,7 +190,77 @@ func _build_modular(moto: MotoData, suit: StandardMaterial3D, dark: StandardMate
 	var seat: Node3D = scene.find_child("*_MOUNT_SeatMount", true, false)
 	_grip_half_width = 0.29
 	_rider_and_dash(_local_to(scene, bar) + offset, _local_to(scene, seat) + offset + Vector3(0, 0.06, 0), suit, dark, glass)
+	_split_fork(scene, _wheels[1].position)
 
+
+## La horquilla viene unida al tren delantero en una sola malla. Separa las botellas (todo lo que queda
+## por debajo del hueco más grande a lo largo del eje de la horquilla, junto al eje de la rueda) en un
+## nodo propio que el animador desliza con la compresión; las barras (Fork_Slide) quedan fijas.
+func _split_fork(scene: Node3D, axle: Vector3) -> void:
+	var src: MeshInstance3D = null
+	for mi in scene.find_children("*Fork*", "MeshInstance3D", true, false):
+		src = mi
+		break
+	if src == null:
+		return
+	var xf := Transform3D.IDENTITY
+	var cur: Node = src
+	while cur and cur != _body:
+		xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	var axis := Vector3(0, cos(deg_to_rad(MotoAnimator.FORK_RAKE_DEG)), -sin(deg_to_rad(MotoAnimator.FORK_RAKE_DEG)))
+	var h := func(v: Vector3) -> float: return (xf * v - axle).dot(axis)
+	# Corte: mitad del hueco más grande entre 4 y 35 cm sobre el eje.
+	var heights: Array[float] = []
+	var mesh: Mesh = src.mesh
+	for si in mesh.get_surface_count():
+		for v in mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+			var y: float = h.call(v)
+			if y > 0.0 and y < 0.35:
+				heights.append(y)
+	heights.sort()
+	var cut: float = -1.0
+	var gap: float = 0.03
+	for i in range(1, heights.size()):
+		if heights[i - 1] > 0.04 and heights[i] - heights[i - 1] > gap:
+			gap = heights[i] - heights[i - 1]
+			cut = (heights[i] + heights[i - 1]) * 0.5
+	if cut < 0.0:
+		return
+	var upper := ArrayMesh.new()
+	var lower := ArrayMesh.new()
+	for si in mesh.get_surface_count():
+		var arr: Array = mesh.surface_get_arrays(si)
+		var mat: Material = src.get_active_material(si)
+		var slide: bool = mat != null and mat.resource_name.contains("Fork_Slide")
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
+		var up := PackedInt32Array()
+		var lo := PackedInt32Array()
+		for t in range(0, idx.size(), 3):
+			var c: float = (h.call(verts[idx[t]]) + h.call(verts[idx[t + 1]]) + h.call(verts[idx[t + 2]])) / 3.0
+			var dst: PackedInt32Array = lo if (not slide and c < cut) else up
+			dst.append(idx[t]); dst.append(idx[t + 1]); dst.append(idx[t + 2])
+		for pair in [[upper, up], [lower, lo]]:
+			if (pair[1] as PackedInt32Array).is_empty():
+				continue
+			var a: Array = arr.duplicate()
+			a[Mesh.ARRAY_INDEX] = pair[1]
+			var target: ArrayMesh = pair[0]
+			target.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			target.surface_set_material(target.get_surface_count() - 1, mat)
+	if lower.get_surface_count() == 0:
+		return
+	src.mesh = upper
+	for i in upper.get_surface_count():
+		src.set_surface_override_material(i, null)
+	var lower_node := Node3D.new()
+	_body.add_child(lower_node)
+	var lmi := MeshInstance3D.new()
+	lmi.mesh = lower
+	lmi.transform = xf
+	lower_node.add_child(lmi)
+	_animator.fork_lower = lower_node
 
 func _local_to(root: Node3D, n: Node3D) -> Vector3:
 	var t := Transform3D.IDENTITY

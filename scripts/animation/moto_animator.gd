@@ -30,6 +30,12 @@ var _rear: Node3D
 var _front: Node3D
 var _front_rest: Vector3
 var _fork_axis: Vector3
+## Botellas de la horquilla (parte que no gira): acompañan al eje en la compresión. Opcional.
+var fork_lower: Node3D:
+	set(n):
+		fork_lower = n
+		_lower_rest = n.position if n else Vector3.ZERO
+var _lower_rest: Vector3
 var _wheelie := Spring.new(55.0, 0.32)
 var _squat := Spring.new(120.0, 0.5)
 var _fork := Spring.new(170.0, 0.42)
@@ -143,6 +149,8 @@ func animate(t: MotoTelemetry, dt: float) -> void:
 		fork_target = FORK_TRAVEL.x
 	var fork: float = _fork.step(fork_target, dt)
 	_front.position = _front_rest - _fork_axis * fork
+	if fork_lower:
+		fork_lower.position = _lower_rest - _fork_axis * fork
 	var rear_drop: float = _rear_susp.step(clampf(t.accel * REAR_SQUAT_PER_MPS2, -0.02, 0.03), dt)
 	# Vibración: fase de encendido + armónicos; amplitud por arquitectura y RPM.
 	_phase += TAU * t.firing_hz() * dt
