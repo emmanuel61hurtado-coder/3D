@@ -13,7 +13,6 @@ const TOWER_SPACING: float = 50.0
 const TOWER_HEIGHT: float = 16.0
 const STAND_LENGTH: float = 80.0
 const STAND_ROWS: int = 8
-const CROWD_PER_ROW: int = 70
 const SCENERY_SEED: int = 4242
 const RUBBER_LENGTH: float = 80.0
 
@@ -202,39 +201,12 @@ static func _stands(root: Node3D, z: float, density: float) -> void:
 	_box(root, Vector3(STAND_ROWS * 1.1 + 2.0, 0.25, STAND_LENGTH + 2.0), Vector3(base_x - STAND_ROWS * 0.55, 6.5, z), roof_mat)
 	for i in 6:
 		_cyl(root, 0.12, 0.12, 6.5, Vector3(base_x - STAND_ROWS * 1.1 - 0.5, 3.25, z - STAND_LENGTH * 0.5 + i * STAND_LENGTH / 5.0), roof_mat)
-	var body := CapsuleMesh.new()
-	body.radius = 0.2
-	body.height = 0.9
-	body.radial_segments = 8
-	body.rings = 2
-	var head := SphereMesh.new()
-	head.radius = 0.11
-	head.height = 0.22
-	head.radial_segments = 8
-	head.rings = 4
-	var bodies: Array[Transform3D] = []
-	var heads: Array[Transform3D] = []
-	var colors: PackedColorArray = []
-	var per_row: int = int(CROWD_PER_ROW * density)
+	# Público fotográfico (mismas tarjetas que la valla del otro lado), una fila por grada.
+	if density <= 0.0:
+		return
 	for row in STAND_ROWS:
-		for i in per_row:
-			if _rng.randf() < 0.15:
-				continue
-			var p := Vector3(base_x - row * 1.1 + _rng.randf_range(-0.15, 0.15), 0.45 * (row + 1) + 0.45,
-				z - STAND_LENGTH * 0.5 + (i + _rng.randf()) * STAND_LENGTH / per_row)
-			var turn := Basis(Vector3.UP, _rng.randf_range(-0.4, 0.4))
-			bodies.append(Transform3D(turn, p))
-			heads.append(Transform3D(turn, p + Vector3(0, 0.58, 0)))
-			colors.append(Color.from_hsv(_rng.randf(), _rng.randf_range(0.2, 0.75), _rng.randf_range(0.25, 0.85)))
-	var cloth := StandardMaterial3D.new()
-	cloth.vertex_color_use_as_albedo = true
-	cloth.roughness = 0.9
-	var mm := _multimesh(root, body, bodies, colors)
-	mm.material_override = cloth
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.72, 0.55, 0.42)
-	skin.roughness = 0.7
-	_multimesh(root, head, heads).material_override = skin
+		VenueBuilder._card_strip(root, VenueBuilder.CROWD_RAIL, -1.0, base_x - row * 1.1 + 0.25,
+			z + STAND_LENGTH * 0.5, z - STAND_LENGTH * 0.5, 1, 0.45 * (row + 1))
 
 
 static func _finish_gantry(root: Node3D, z: float) -> void:
